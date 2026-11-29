@@ -499,7 +499,7 @@ const FILTERS = {
   unpaid:   { label:'Unpaid',            empty:'waiting for money',            warn:true, test:o => live(o) && owingOf(o) > 0 },
   unsigned: { label:'Unsigned',          empty:'waiting for a signature',      warn:true, test:o => live(o) && !o.contractSigned && !o.test },
   week:     { label:'Shoots this week',  empty:'shooting in the next 7 days',             test:o => live(o) && (n => n !== null && n >= 0 && n <= 7)(dayN(o.shootDate)) },
-  expiring: { label:'Galleries expiring',empty:'with a gallery ending in the next 7 days', warn:true, test:o => !!o.galleryExpiry && (n => n !== null && n >= -7 && n <= 7)(dayN(o.galleryExpiry)) }
+  expiring: { label:'Galleries expiring',empty:'with a gallery ending in the next 7 days', warn:true, test:o => [o.galleryExpiry].concat((o.shoots || []).filter(sh => sh && sh.live).map(sh => sh.expiry)).some(v => !!v && (n => n !== null && n >= -7 && n <= 7)(dayN(v))) }
 };
 let FILTER = (()=>{ try{ const f=localStorage.getItem('fom.db.filter'); return FILTERS[f]?f:'all'; }catch(e){ return 'all'; } })();
 let SORT = (()=>{ try{ return JSON.parse(localStorage.getItem('fom.db.sort')) || null; }catch(e){ return null; } })();   // {k, dir}
@@ -686,6 +686,7 @@ function renderPanel(fresh){
       <div class="op-f w"><label for="op_portalMessage">Message in their portal</label><textarea id="op_portalMessage" data-i="${i}" data-f="portalMessage" placeholder="Shown at the top of their portal">${esc(o.portalMessage||'')}</textarea></div>
       ${F('deliverablesUrl','Backup download link (optional)','placeholder="Usually leave empty" autocomplete="off"','Only shows inside the gallery’s Download all box, for when downloading everything fails. The gallery itself does not need it.',true)}
     </div>${(o.favourites&&o.favourites.length)?`<div class="op-acts"><button class="fav-btn" type="button" data-favs="${i}">&#9829; ${o.favourites.length} favourite${o.favourites.length===1?'':'s'}</button></div>`:''}</section>
+    ${window.FOM_SHOOTS?FOM_SHOOTS.html(o,i):''}
 
     <section class="op-sec"><h3>Meetings</h3>
       ${ms.length?ms.map(m=>`<div class="op-line" style="padding:5px 0"><a class="op-btn" href="meetings.html?m=${encodeURIComponent(m.id)}">${m.status==='planned'?'&#128197; '+dShort(m.plannedAt)+' '+new Date(m.plannedAt).toTimeString().slice(0,5):m.status==='open'?'&#9679; Live now':'&#128221; '+dShort(m.startedAt)}${m.hearts&&m.hearts.length?' &#9829;'+m.hearts.length:''}</a></div>`).join(''):'<div class="op-line">No meetings yet.</div>'}
@@ -694,6 +695,7 @@ function renderPanel(fresh){
     <div class="op-foot"><button type="button" class="op-btn red" data-rm="${i}">Delete client</button><button type="button" class="op-btn pri" id="opDone">Done</button></div>`;
   $('opDone').onclick=closePanel;
   if(window.FOM_PREV && o.galleryFolder) FOM_PREV.mount(body.querySelector('.pv-line'), o.galleryFolder);
+  if(window.FOM_SHOOTS) FOM_SHOOTS.mount(body, o, i);
   if(fresh) body.scrollTop=0;
 }
 
@@ -1117,15 +1119,19 @@ if(!configured){
 /* the photos a client hearted in their gallery (saved on the order as favourites) */
 function showFavs(o){
   if(!o) return;
-  const list = (o.favourites || []).slice(), folder = o.galleryFolder || '';
+  // hearts from extra shoots come in as "<shoot id>::<file>": show each photo from its own shoot folder
+  const SH = {}; (o.shoots || []).forEach(sh => { SH[sh.id] = sh; });
+  const items = (o.favourites || []).map(n => { const k = String(n).indexOf('::'); if(k < 0) return { f:o.galleryFolder || '', n:n, t:'' }; const sh = SH[String(n).slice(0, k)] || {}; return { f:sh.folder || '', n:String(n).slice(k + 2), t:sh.title || 'Removed shoot' }; });
+  const list = items.map(x => x.n), folder = o.galleryFolder || '';
   const W = (typeof GALLERY_WORKER !== 'undefined' && GALLERY_WORKER) ? GALLERY_WORKER.replace(/\/$/, '') : '';
   const when = o.favouritesAt && o.favouritesAt.toDate ? ' · last changed ' + o.favouritesAt.toDate().toLocaleDateString('en-ZA', { day:'numeric', month:'short' }) : '';
   document.getElementById('favTitle').textContent = (o.customer || 'Client') + "'s favourites";
-  document.getElementById('favSub').textContent = list.length + ' photo' + (list.length === 1 ? '' : 's') + (folder ? ' in ' + folder : '') + when;
+  const nSh = new Set(items.filter(x => x.t).map(x => x.t)).size;
+  document.getElementById('favSub').textContent = list.length + ' photo' + (list.length === 1 ? '' : 's') + (nSh ? ' across the main gallery and ' + nSh + ' more shoot' + (nSh === 1 ? '' : 's') : folder ? ' in ' + folder : '') + when;
   const esc2 = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-  document.getElementById('favGrid').innerHTML = list.map(n => `<figure>${W && folder ? `<img loading="lazy" alt="" src="${esc2(W + '/file?g=' + encodeURIComponent(folder) + '&n=' + encodeURIComponent(n))}" onerror="this.style.visibility='hidden'">` : ''}<figcaption title="${esc2(n)}">${esc2(n)}</figcaption></figure>`).join('');
+  document.getElementById('favGrid').innerHTML = items.map(x => `<figure>${W && x.f ? `<img loading="lazy" alt="" src="${esc2(W + '/file?g=' + encodeURIComponent(x.f) + '&n=' + encodeURIComponent(x.n))}" onerror="this.style.visibility='hidden'">` : ''}<figcaption title="${esc2((x.t ? x.t + ': ' : '') + x.n)}">${x.t ? '<b>' + esc2(x.t) + '</b> ' : ''}${esc2(x.n)}</figcaption></figure>`).join('');
   document.getElementById('favCopy').onclick = async () => {
-    const t = list.join('\n'), b = document.getElementById('favCopy');
+    const t = items.map(x => (x.t ? x.t + ': ' : '') + x.n).join('\n'), b = document.getElementById('favCopy');
     try{ await navigator.clipboard.writeText(t); b.textContent = 'Copied ' + list.length + ' names'; }catch(e){ prompt('Copy the file names', list.join(', ')); }
     setTimeout(() => { b.textContent = 'Copy file names'; }, 1800);
   };
@@ -1273,9 +1279,10 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="activity.js?v=3"></script>
 <script>(function hookDl(){ let n=0; (function go(){ if(window.FOM_ACT){ FOM_ACT.on(()=>{ try{ if(OPEN_ID) renderPanel(); }catch(e){} }); return; } if(++n<40) setTimeout(go,500); })(); })();</script>
 <script src="vendor/qrcode.js"></script>
-<script src="group-link.js?v=4"></script>
+<script src="group-link.js?v=5"></script>
 <script src="gallery-previews.js?v=1"></script>
-<script src="gallery-upload.js?v=4"></script>
+<script src="gallery-upload.js?v=5"></script>
+<script src="shoots.js?v=1"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>

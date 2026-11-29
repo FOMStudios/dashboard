@@ -66,7 +66,7 @@
       $('guDrop').onclick = function(){ go(preset.files.slice()); };
       $('guDir').parentNode.style.display = 'none';
     }
-    $('guReady').onclick = function(){ o.deliverablesReady = true; store.update(o.id); this.textContent = 'Ready ✓'; this.disabled = true; if(onFolder) onFolder(o); };
+    $('guReady').onclick = function(){ if(o._onReady) o._onReady(); else { o.deliverablesReady = true; store.update(o.id); } this.textContent = 'Ready ✓'; this.disabled = true; if(onFolder) onFolder(o); };
 
     async function go(files){
       if(busy) return;

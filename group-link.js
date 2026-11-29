@@ -44,18 +44,21 @@
   /* the client's "Group photos" switch changed on the Database: bring their group link(s) in line */
   async function sync(o){
     try{
-      var res = await api('/admin/groups?order=' + encodeURIComponent(o.id));
-      for(var k = 0; k < (res.groups || []).length; k++){ var g = res.groups[k]; var cv = o.galleryCover && o.galleryCover.n ? o.galleryCover : null, same = JSON.stringify(g.cover ? [g.cover.n, g.cover.fx, g.cover.fy] : null) === JSON.stringify(cv ? [cv.n, isFinite(parseFloat(cv.fx)) ? Math.round(cv.fx) : 50, isFinite(parseFloat(cv.fy)) ? Math.round(cv.fy) : 40] : null);
+      var res = await api('/admin/groups?order=' + encodeURIComponent(o.id)), mine = mineOf(o, res.groups);
+      for(var k = 0; k < mine.length; k++){ var g = mine[k]; var cv = o.galleryCover && o.galleryCover.n ? o.galleryCover : null, same = JSON.stringify(g.cover ? [g.cover.n, g.cover.fx, g.cover.fy] : null) === JSON.stringify(cv ? [cv.n, isFinite(parseFloat(cv.fx)) ? Math.round(cv.fx) : 50, isFinite(parseFloat(cv.fy)) ? Math.round(cv.fy) : 40] : null);
         if(!!g.client !== !!o.groupPicksOn || !same) await api('/admin/group', Object.assign({}, g, { client:!!o.groupPicksOn, cover:cv })); }
     }catch(x){ console.warn('group sync', x); }
   }
+  /* one booking can hold several shoots, each in its own folder: only show the group links made from this folder
+     (links made before shoots existed have no folder saved, so they belong to the main gallery) */
+  function mineOf(o, list){ return (list || []).filter(function(g){ return g.folder ? g.folder === o.galleryFolder : !o._shoot; }); }
   function qr(url){ try{ var q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createDataURL(6, 2); }catch(x){ return ''; } }
 
   async function open(o){
     css();
     if(!o.galleryFolder){ alert('Set the client\'s Gallery folder first, then make the group link.'); return; }
     var groups = [];
-    try{ var res = await api('/admin/groups?order=' + encodeURIComponent(o.id)); groups = res.groups || []; PICKS[o.id] = { list:res.picks, at:res.picksAt }; }catch(x){ alert('Could not reach the gallery Worker: ' + x.message); return; }
+    try{ var res = await api('/admin/groups?order=' + encodeURIComponent(o.id)); groups = mineOf(o, res.groups); PICKS[o.id] = { list:res.picks, at:res.picksAt }; }catch(x){ alert('Could not reach the gallery Worker: ' + x.message); return; }
     if(groups.length) return show(o, groups[groups.length - 1]); else edit(o, null);
   }
 
