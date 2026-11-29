@@ -52,9 +52,14 @@ module.exports = function (api) {
     const f = await api.pickFolder(b.prompt || 'Choose the shoot folder');
     if (!f) return api.json(res, { cancelled: true });
     allowed.add(fs.realpathSync(f));
-    let n = 0;
-    try { n = fs.readdirSync(f).filter(x => /\.(cr3|cr2|nef|arw|raf|dng|jpe?g|heic|heif)$/i.test(x)).length; } catch (e) {}
-    api.json(res, { folder: f, name: path.basename(f), files: n, culled: summary(f) });
+    let n = 0, blocked = false, readOnly = false;
+    try { n = fs.readdirSync(f).filter(x => /\.(cr3|cr2|nef|arw|raf|dng|jpe?g|heic|heif)$/i.test(x)).length; }
+    catch (e) { blocked = e.code === 'EPERM' || e.code === 'EACCES'; }
+    try { fs.accessSync(f, fs.constants.W_OK); } catch (e) { readOnly = true; }
+    const drive = f.startsWith('/Volumes/') ? f.split('/')[2] : '';
+    if (blocked) return api.json(res, { folder: f, name: path.basename(f), drive, blocked: true,
+      error: 'macOS is not letting the engine open ' + (drive ? 'the drive "' + drive + '"' : 'this folder') + '. System Settings, Privacy and Security, Files and Folders: under node, turn on ' + (drive ? 'Removable Volumes' : 'that folder') + ' (or add node to Full Disk Access), then choose the folder again.' });
+    api.json(res, { folder: f, name: path.basename(f), drive, files: n, readOnly, culled: summary(f) });
   });
 
   api.get('/cull/recent', (req, res) => {

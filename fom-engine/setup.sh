@@ -8,6 +8,9 @@
 set -e
 cd "$(dirname "$0")"
 ENGINE="$(pwd)"
+# files from a downloaded zip are "quarantined" by macOS, which blocks start.command; clear that once
+xattr -dr com.apple.quarantine "$ENGINE" 2>/dev/null || true
+chmod +x "$ENGINE/start.command" "$ENGINE/setup.sh" 2>/dev/null || true
 G='\033[1;32m'; Y='\033[1;33m'; R='\033[1;31m'; N='\033[0m'
 step(){ echo; echo -e "${G}==> $1${N}"; }
 warn(){ echo -e "${Y}$1${N}"; }

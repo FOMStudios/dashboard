@@ -144,9 +144,11 @@ async function pickFolder(){
   try{
     var r = await eng('/cull/pick-folder', { prompt:'Choose the shoot folder' });
     if(r.cancelled) return;
+    if(r.blocked){ alert(r.error); return; }
     FOLDER = r.folder;
     if(!r.culled){ ST = null; $('cuSetup').classList.remove('folded'); $('cuStart').textContent = 'Start cull'; $('cuReview').hidden = true; $('cuWriteCard').hidden = true; $('cuAfter').hidden = true; }
-    $('cuFolder').innerHTML = '<b>' + esc(r.name) + '</b> · ' + (r.files || 0) + ' files' + (r.culled ? ' · culled before ' + ago(r.culled.savedAt) : '');
+    $('cuFolder').innerHTML = (r.drive ? '💾 ' + esc(r.drive) + ' · ' : '') + '<b>' + esc(r.name) + '</b> · ' + (r.files || 0) + ' files' + (r.culled ? ' · culled before ' + ago(r.culled.savedAt) : '') +
+      (r.readOnly ? '<br><span class="cu-warn">This drive is read-only on the Mac (often an NTFS drive): the cull and review work, but Write for Lightroom cannot save. Use an exFAT or APFS drive, or copy the shoot to one.</span>' : '');
     $('cuStart').disabled = false;
     if(r.culled){ await loadState(); }
   }catch(e){ toast(e.message); }
@@ -450,6 +452,7 @@ async function chooseFinals(){
   try{
     var r = await eng('/cull/pick-folder', { prompt:'Choose the folder with your Lightroom finals' });
     if(r.cancelled) return;
+    if(r.blocked){ alert(r.error); return; }
     var l = await eng('/cull/list?folder=' + encodeURIComponent(r.folder));
     FINALS = { folder:r.folder, name:r.name, files:l.files || [] };
     var m = LSget('fom.cull.finals', {}); m[ST.sid] = FINALS; LSset('fom.cull.finals', m);
