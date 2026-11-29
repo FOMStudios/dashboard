@@ -15,6 +15,15 @@ module.exports = function (api) {
   const sid = f => crypto.createHash('sha1').update(fs.realpathSync(f)).digest('hex').slice(0, 14);
   const stateFile = f => path.join(f, '.fomcull', 'state.json');
   const readState = f => api.readJSON(stateFile(f), null);
+  /* the whole job lives together: <shoot>/Finals holds the Lightroom exports (made at Write, found automatically) */
+  const FINAL_NAMES = ['Finals', 'Final', 'Exports', 'Export', 'Edited', 'Lightroom exports', 'LR exports'];
+  function finalsDir(f) {
+    try {
+      const names = fs.readdirSync(f, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
+      for (const want of FINAL_NAMES) { const hit = names.find(n => n.toLowerCase() === want.toLowerCase()); if (hit) return path.join(f, hit); }
+    } catch (e) {}
+    return '';
+  }
   const okFolder = f => { try { return !!f && path.isAbsolute(f) && fs.statSync(f).isDirectory(); } catch (e) { return false; } };
   const run = (args, onP) => api.python(CULL, args, onP);
 
@@ -96,7 +105,9 @@ module.exports = function (api) {
     const st = readState(f);
     if (!st) return api.json(res, { none: true });
     allowed.add(fs.realpathSync(f));
-    api.json(res, slim(st));
+    const out = slim(st);
+    out.finalsDir = finalsDir(f);
+    api.json(res, out);
   });
 
   /* your hand changes: {folder, changes: {photoId: {c, r, l, f} or null}} (no Python needed) */
@@ -126,6 +137,7 @@ module.exports = function (api) {
   api.post('/cull/write', async (req, res) => {
     const b = await api.body(req);
     if (!okFolder(b.folder)) return api.fail(res, 'That folder is not there any more.');
+    if (!finalsDir(b.folder)) { try { fs.mkdirSync(path.join(b.folder, 'Finals')); } catch (e) {} }   // ready for the Lightroom export
     const args = ['write', '--folder', b.folder, '--edit', ['none', 'basic', 'preset', 'learned'].includes(b.edit) ? b.edit : 'none'];
     if (b.preset) args.push('--preset', String(b.preset));
     api.json(res, api.pub(api.job('write', 'cull:' + b.folder, onP => run(args, onP))));

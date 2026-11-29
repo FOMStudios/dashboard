@@ -24,6 +24,16 @@ Run `setup.sh` again after any update. `start.command` runs the engine in a Term
 | Claude | Only the close calls and highlight candidates, as a few contact sheets, through Claude Code on your Pro plan. |
 | Learn | Your final picks (and your edits, when exported as Original + Settings) slowly take over the choosing. |
 
+## Keep the whole job together
+
+Keep each job in one folder, on the Mac or the external drive: the card copy, plus a **Finals** folder inside it for your Lightroom exports. Write for Lightroom makes the Finals folder for you. Export into it and Photo Cull finds the finals by itself for Learn from my picks and the handoffs, even weeks later. Finals, Exports and Edited folders are never culled again.
+
+```
+Zara 30th/            the card copy (CR3, HEIC, JPEG) + the XMP files
+  Finals/             your Lightroom exports
+  .fomcull/           the cull, your hand changes, metadata backups
+```
+
 ## What Lightroom gets
 
 | Cull | Lightroom |

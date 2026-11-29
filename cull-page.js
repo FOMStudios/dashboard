@@ -202,6 +202,9 @@ async function loadState(){
     if(ST.job && ST.job !== SET.job){ SET.job = ST.job; saveSet(); }
     drawSetup();
     FINALS = (LSget('fom.cull.finals', {})[ST.sid]) || null;
+    if(!FINALS && ST.finalsDir){   // the whole job in one place: the shoot's own Finals folder
+      try{ var l = await eng('/cull/list?folder=' + encodeURIComponent(ST.finalsDir)); if((l.files || []).length) FINALS = { folder:ST.finalsDir, name:ST.finalsDir.split('/').pop(), files:l.files, auto:true }; }catch(e){}
+    }
     drawReview(); drawWrite(); drawAfter(); drawRecent();
   }catch(e){ toast(e.message); }
 }
@@ -441,7 +444,8 @@ function matchFinals(){
 function drawAfter(){
   var card = $('cuAfter'); if(!ST){ card.hidden = true; return; }
   card.hidden = false;
-  $('cuFinTx').innerHTML = FINALS ? '<b>' + esc(FINALS.name) + '</b> · ' + FINALS.files.length + ' finals' : 'Export your finals from Lightroom into a folder, then choose it here.';
+  var fd = ST.finalsDir ? ST.finalsDir.split('/').pop() : 'Finals';
+  $('cuFinTx').innerHTML = FINALS ? (FINALS.auto ? '📁 ' : '') + '<b>' + esc(FINALS.name) + '</b> · ' + FINALS.files.length + ' finals' : 'Export from Lightroom into the <b>' + esc(fd) + '</b> folder inside this shoot.';
   [].forEach.call(card.querySelectorAll('.cu-hand button'), function(b){ b.disabled = !FINALS; });
   $('cuSales').hidden = BIZ === 'sba';
   var L = ST.learned;
@@ -455,6 +459,7 @@ async function chooseFinals(){
     if(r.blocked){ alert(r.error); return; }
     var l = await eng('/cull/list?folder=' + encodeURIComponent(r.folder));
     FINALS = { folder:r.folder, name:r.name, files:l.files || [] };
+    if(ST.finalsDir && r.folder !== ST.finalsDir && !r.folder.startsWith(FOLDER + '/')) toast('Tip: export into this shoot\'s ' + ST.finalsDir.split('/').pop() + ' folder next time, so the whole job stays together');
     var m = LSget('fom.cull.finals', {}); m[ST.sid] = FINALS; LSset('fom.cull.finals', m);
     drawAfter();
   }catch(e){ toast(e.message); }

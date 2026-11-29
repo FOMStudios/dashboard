@@ -16,6 +16,7 @@ try:
 except Exception:
     HEIF = False
 
+SKIP_DIRS = {'selects', 'finals', 'final', 'exports', 'export', 'edited', 'edits', 'lightroom exports', 'lr exports'}
 PREV = 1600   # long edge of the analysis / loupe preview
 THUMB = 420   # long edge of the grid thumbnail
 
@@ -28,7 +29,8 @@ def photo_id(rel):
 def list_files(folder):
     out = []
     for root, dirs, files in os.walk(folder):
-        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('Selects',)]
+        # Finals / Exports hold your Lightroom exports for this job: never cull them again
+        dirs[:] = [d for d in dirs if not d.startswith('.') and d.lower() not in SKIP_DIRS]
         for f in files:
             if f.startswith('.') or f.startswith('._'):
                 continue

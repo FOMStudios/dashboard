@@ -78,8 +78,12 @@ cat > "$PL" <<PLIST
 PLIST
 launchctl bootout "gui/$(id -u)/za.co.fomstudios.engine" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PL"
-sleep 2
-if curl -s -H 'X-FOM-Engine: 1' http://127.0.0.1:7788/health | grep -q '"ok":true'; then
+OK=""
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  sleep 1
+  if curl -s -m 2 -H 'X-FOM-Engine: 1' http://127.0.0.1:7788/health | grep -q '"ok":true'; then OK=1; break; fi
+done
+if [ -n "$OK" ]; then
   echo -e "${G}FOM Engine is running. Open Photo Cull in your dashboard (Chrome).${N}"
 else
   warn "The engine did not answer yet. Check data/engine.log, or double-click start.command."
