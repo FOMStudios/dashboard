@@ -1,18 +1,30 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-11-30",
   "source": "Weekly refresh by Claude (scheduled task). Edit freely; the next refresh replaces this file.",
   "items": [
     {
-      "title": "Black Friday (27 Nov) gift voucher: last call carousel",
-      "type": "Carousel",
-      "why": "This is the final week before Black Friday, and a shoot voucher is an easy Christmas gift people can buy without knowing the date yet.",
-      "tip": "Slide 1 the offer and the Friday deadline, slides 2 to 4 sample shots, last slide how to pay. Repost it to Stories on Thursday and Friday."
+      "title": "Turn on Content Protection for your reels",
+      "type": "Other",
+      "why": "Instagram started rolling out a tool in mid November that alerts you when someone reposts a copy of your original video and lets you claim credit or limit it.",
+      "tip": "Find it under Professional tools and switch it on. It covers video only, so keep a light watermark on stills and always post your own originals, not reposts."
     },
     {
-      "title": "Festive lights and halaal market vendor reels",
+      "title": "Post one shoot as a run of 3 fresh reels",
       "type": "Reel",
-      "why": "The Joburg Zoo Festival of Lights opens on 26 Nov and the strEATery halaal food market runs 27 to 29 Nov, so warm festive content is peaking right now.",
-      "tip": "Film a 3 clip story of one food stall (prep, plating, first bite) and offer the vendor the edit as a paid promo package."
+      "why": "Meta now ranks reels as a sequence and most recommended reels are less than a day old, so a steady run of related new clips beats one big post.",
+      "tip": "From one event, cut a 7 second hook reel, a behind the scenes reel and a best moments reel, and post them on three days in a row with the same cover style."
+    },
+    {
+      "title": "Christmas lights night shoot reel",
+      "type": "Reel",
+      "why": "The Joburg Zoo Festival of Lights and the Pretoria Liggiefees run all December, and glowing night scenes are what people are scrolling for this month.",
+      "tip": "Shoot wide open with a fast prime, keep ISO as low as you can, and film one couple or family walking through the lights for a 15 second reel. Offer it as a mini session."
+    },
+    {
+      "title": "Last minute Christmas shoot voucher",
+      "type": "Carousel",
+      "why": "Black Friday is over, but a shoot voucher is still the easiest gift for someone who has run out of ideas, and it books January work early.",
+      "tip": "Slide 1 the voucher and a 20 December cut off, slides 2 to 4 sample shots, last slide how to buy. Push it to Stories every few days until the deadline."
     },
     {
       "title": "Day of Reconciliation (16 Dec) portrait series",
@@ -23,44 +35,32 @@
     {
       "title": "Your 2026 in 10 frames",
       "type": "Carousel",
-      "why": "End of year recap and photo dump posts get saved and shared heavily from late November through December.",
+      "why": "Year end recap posts get saved and shared heavily through December, and they remind people what you shoot.",
       "tip": "Pick one best shot per category (sport, cars, events, brands), put the strongest first, and end with 'January dates open' and a booking link."
     },
     {
-      "title": "Post originals, not reposts",
-      "type": "Other",
-      "why": "Instagram has been cutting reach for reposted and lightly edited content and pushing original creators higher in Reels.",
-      "tip": "Never upload a clip with another app's watermark. Re-cut and re-grade for each platform instead of copying the same file across."
-    },
-    {
-      "title": "Test new hooks with Trial Reels first",
-      "type": "Other",
-      "why": "Trial Reels are shown to non-followers first, so you can see which opening wins before it touches your main grid.",
-      "tip": "Post the same edit with two different first 2 seconds as trials, then share the winner to your followers."
-    },
-    {
-      "title": "Big December crowds: shoot the build-up, not the stage",
-      "type": "Reel",
-      "why": "FNB Stadium concerts and the Proteas home summer bring huge crowds in December, and arrival energy content travels well even when pro cameras are not allowed inside.",
-      "tip": "Film fans arriving, face paint, merch stalls and the walk in, cut to the beat, and tag the event page."
-    },
-    {
-      "title": "Raw clip to final edit on the beat drop",
-      "type": "Reel",
-      "why": "The freeze then reveal transition is still widely copied and shows your grading skill in a few seconds.",
-      "tip": "Start on a flat ungraded car or sport clip, freeze on the beat, then cut to the finished graded version."
-    },
-    {
-      "title": "December availability calendar story",
+      "title": "School holiday family shoot dates story",
       "type": "Story",
-      "why": "Year end functions and family shoots fill fast, and a simple 'dates left' story pushes people who were waiting to decide.",
-      "tip": "Post a calendar graphic with open dates crossed off as they book, add a link sticker, and update it every few days."
+      "why": "Gauteng schools close around 10 December, so families suddenly have free days and want photos before they travel.",
+      "tip": "Post a calendar graphic with open dates, cross them off as they book, add a link sticker, and update it twice a week."
+    },
+    {
+      "title": "Big December concerts: shoot the build-up",
+      "type": "Reel",
+      "why": "J. Cole at FNB Stadium and the big Menlyn arena shows draw huge crowds, and arrival energy travels well even when pro cameras are not allowed inside.",
+      "tip": "Film fans arriving, outfits, merch stalls and the walk in, cut it to the beat, and tag the event page the same night."
+    },
+    {
+      "title": "Try a horizontal behind the scenes film",
+      "type": "Video",
+      "why": "Instagram is testing longer horizontal videos that link from your reels, so a short landscape film may get a new home if the option shows up for you.",
+      "tip": "Keep it simple: a 2 to 4 minute horizontal cut of a car or sport shoot, then post a vertical 10 second teaser reel that points to it."
     },
     {
       "title": "Say your keywords out loud and on screen",
       "type": "Other",
-      "why": "Instagram reads on-screen text and voiceover to decide who sees a reel, not only captions and hashtags.",
-      "tip": "Say 'Johannesburg event photographer' in the first few seconds and repeat it in a text overlay."
+      "why": "Instagram reads on-screen text and voiceover to decide who sees a reel, and viewers can now steer their feed by topic.",
+      "tip": "Say 'Johannesburg event photographer' in the first few seconds and repeat it in a text overlay and the first line of your caption."
     }
   ]
 }

@@ -1,7 +1,20 @@
 {
- "updated": "2026-11-23",
+ "updated": "2026-11-30",
  "source": "Weekly refresh by Claude (scheduled task).",
  "items": [
+  {
+   "title": "The Rocky Horror Show",
+   "date": "2026-10-23",
+   "end": "2026-12-06",
+   "time": "19:30",
+   "venue": "Pieter Toerien Main Theatre, Montecasino",
+   "area": "Fourways",
+   "price": "From R200",
+   "url": "https://www.webtickets.co.za/v2/event.aspx?itemid=1597540006",
+   "kind": "theatre",
+   "emoji": "🎭",
+   "blurb": "A loud, cheeky cult musical in its final week, great for laughs."
+  },
   {
    "title": "Stardust at The Cirk",
    "date": "2026-10-31",
@@ -16,30 +29,17 @@
    "blurb": "A colourful circus show that makes for an easy weekend afternoon."
   },
   {
-   "title": "Alice in Wonderland pantomime",
-   "date": "2026-10-31",
+   "title": "Sleeping Beauty The Musical",
+   "date": "2026-11-03",
    "end": "2026-12-24",
-   "time": "",
-   "venue": "Joburg Theatre",
+   "time": "10:30",
+   "venue": "Peoples Theatre, Joburg Theatre",
    "area": "Braamfontein",
-   "price": "From R170",
-   "url": "https://www.timeout.com/johannesburg/news/alice-in-wonderland-102726",
+   "price": "R180",
+   "url": "https://www.webtickets.co.za/v2/event.aspx?itemid=1597964530",
    "kind": "theatre",
-   "emoji": "🎩",
-   "blurb": "A bright and silly festive panto that is fun at any age."
-  },
-  {
-   "title": "The Graduation of K-C",
-   "date": "2026-11-05",
-   "end": "2026-11-29",
-   "time": "",
-   "venue": "The Market Theatre",
-   "area": "Newtown",
-   "price": "From R110",
-   "url": "https://www.webtickets.co.za/v2/event.aspx?itemid=1597531722",
-   "kind": "theatre",
-   "emoji": "🎓",
-   "blurb": "A fresh South African play at an iconic Joburg stage."
+   "emoji": "👑",
+   "blurb": "A bright fairy tale musical for a light weekend morning out."
   },
   {
    "title": "Grinch the Musical",
@@ -55,32 +55,6 @@
    "blurb": "A cheerful morning show that brings out the kid in both of you."
   },
   {
-   "title": "South Africa vs Bangladesh, 2nd Test",
-   "date": "2026-11-23",
-   "end": "2026-11-27",
-   "time": "",
-   "venue": "SuperSport Park",
-   "area": "Centurion",
-   "price": "See site",
-   "url": "https://tickets.cricket.co.za/event/south-africa-vs-bangladesh-pz31wv",
-   "kind": "sport",
-   "emoji": "🏏",
-   "blurb": "A sunny day of Test cricket on the grass banks."
-  },
-  {
-   "title": "KAMERS/Makers Sandton",
-   "date": "2026-11-24",
-   "end": "2026-11-29",
-   "time": "09:00",
-   "venue": "St David's Marist",
-   "area": "Sandown",
-   "price": "R110 day pass",
-   "url": "https://www.quicket.co.za/events/374630-kamersmakers-sandton-summer-2026/",
-   "kind": "market",
-   "emoji": "🎁",
-   "blurb": "Hundreds of local makers, ideal for buying gifts together."
-  },
-  {
    "title": "Nickel Christmas Market",
    "date": "2026-11-25",
    "end": "2026-12-06",
@@ -92,19 +66,6 @@
    "kind": "market",
    "emoji": "🎁",
    "blurb": "A relaxed charity market for gift shopping that also does some good."
-  },
-  {
-   "title": "Dainfern Carols and Christmas Market",
-   "date": "2026-11-26",
-   "end": "",
-   "time": "15:00",
-   "venue": "Dainfern College",
-   "area": "Dainfern",
-   "price": "Free",
-   "url": "https://whatsoninjoburg.com/festive-markets-joburg-pretoria/",
-   "kind": "market",
-   "emoji": "🎅",
-   "blurb": "A free evening of carols and stalls on the north side of town."
   },
   {
    "title": "Festival of Lights at Joburg Zoo",
@@ -144,110 +105,6 @@
    "kind": "theatre",
    "emoji": "🍫",
    "blurb": "A sweet and playful ballet that is a treat to dress up for."
-  },
-  {
-   "title": "strEATery halaal food market",
-   "date": "2026-11-27",
-   "end": "2026-11-29",
-   "time": "",
-   "venue": "Waterfall City Park",
-   "area": "Midrand",
-   "price": "From R40",
-   "url": "https://whatsoninjoburg.com/things-to-do-this-december-in-johannesburg/",
-   "kind": "food",
-   "emoji": "🍢",
-   "blurb": "A whole market of halaal street food, so you can try everything worry free."
-  },
-  {
-   "title": "The Linden Market Festive Edition",
-   "date": "2026-11-28",
-   "end": "2026-11-29",
-   "time": "08:30",
-   "venue": "Joburg Botanical Gardens",
-   "area": "Emmarentia",
-   "price": "R70, kids under 12 free",
-   "url": "https://thelindenmarket.com/tickets",
-   "kind": "market",
-   "emoji": "🌸",
-   "blurb": "Food, crafts and a stroll in the botanical gardens."
-  },
-  {
-   "title": "Fourways Farmers Market",
-   "date": "2026-11-28",
-   "end": "",
-   "time": "09:00",
-   "venue": "Taroko Farm",
-   "area": "Modderfontein",
-   "price": "Free",
-   "url": "https://capeargus.co.za/travel/south-africa/2026-07-06-tantrum-free-weekends-the-ultimate-guide-to-johannesburgs-best-family-markets/",
-   "kind": "market",
-   "emoji": "🧺",
-   "blurb": "Food stalls, live music and space to wander on a lazy weekend."
-  },
-  {
-   "title": "Leon Bridges live",
-   "date": "2026-11-28",
-   "end": "",
-   "time": "14:00",
-   "venue": "Marks Park",
-   "area": "Emmarentia",
-   "price": "From R795",
-   "url": "https://breakout.events/leon-bridges-2026/",
-   "kind": "music",
-   "emoji": "🎸",
-   "blurb": "Soulful songs under the open sky, a dreamy summer date."
-  },
-  {
-   "title": "The Playground market (Neighbourgoods)",
-   "date": "2026-11-28",
-   "end": "",
-   "time": "",
-   "venue": "Braamfontein warehouse market",
-   "area": "Braamfontein",
-   "price": "Free",
-   "url": "https://www.gauteng.net/attractions/neighbourgoods-market/",
-   "kind": "market",
-   "emoji": "🥙",
-   "blurb": "Graze on street food together and browse local designers."
-  },
-  {
-   "title": "Rosebank Sunday Market",
-   "date": "2026-11-29",
-   "end": "",
-   "time": "09:00",
-   "venue": "Rosebank Mall rooftop, level 4",
-   "area": "Rosebank",
-   "price": "Free",
-   "url": "https://capeargus.co.za/travel/south-africa/2026-07-06-tantrum-free-weekends-the-ultimate-guide-to-johannesburgs-best-family-markets/",
-   "kind": "market",
-   "emoji": "🛍️",
-   "blurb": "Rooftop browsing with food stalls and crafts on a Sunday morning."
-  },
-  {
-   "title": "The Cake Picnic: Halaal Edition",
-   "date": "2026-11-29",
-   "end": "",
-   "time": "11:00",
-   "venue": "Shepstone Gardens",
-   "area": "Mountain View",
-   "price": "From R400",
-   "url": "https://cakeculture.co.za/#booking",
-   "kind": "food",
-   "emoji": "🎂",
-   "blurb": "A fully halaal cake picnic in pretty terraced gardens."
-  },
-  {
-   "title": "Sunset Music Series: Sjava",
-   "date": "2026-11-29",
-   "end": "",
-   "time": "13:00",
-   "venue": "Walter Sisulu National Botanical Garden",
-   "area": "Roodepoort",
-   "price": "From R195",
-   "url": "https://www.gauteng.net/events/sunset-music-series-sjava-roodepoort/",
-   "kind": "music",
-   "emoji": "🌅",
-   "blurb": "Picnic on the lawn below the waterfall with live music at sunset."
   },
   {
    "title": "Nina Hastie: TANGENTS",
@@ -315,19 +172,6 @@
    "blurb": "Dance and giant puppets bring a classic tale to life."
   },
   {
-   "title": "Sean Paul live in Pretoria",
-   "date": "2026-12-04",
-   "end": "",
-   "time": "21:00",
-   "venue": "SunBet Arena, Time Square",
-   "area": "Menlyn",
-   "price": "From R750",
-   "url": "https://blubloodtickets.com/music/177/sean-paul-live-pretoria",
-   "kind": "music",
-   "emoji": "🎤",
-   "blurb": "Dance along to the hits you both grew up with."
-  },
-  {
    "title": "Andre the Hilarious Hypnotist",
    "date": "2026-12-04",
    "end": "2027-01-31",
@@ -354,6 +198,19 @@
    "blurb": "Browse vintage finds and gifts together, then grab a bite at the mall."
   },
   {
+   "title": "Tin Road Christmas Market",
+   "date": "2026-12-05",
+   "end": "",
+   "time": "09:00",
+   "venue": "Syringa Cafe, 46 Tin Road",
+   "area": "Bromhof",
+   "price": "Free",
+   "url": "https://whatsoninjoburg.com/festive-markets-joburg-pretoria/",
+   "kind": "market",
+   "emoji": "🎄",
+   "blurb": "A relaxed craft and farmers market for picking up gifts together."
+  },
+  {
    "title": "Christmas with the Symphonic Choir and Sue Cook",
    "date": "2026-12-05",
    "end": "2026-12-06",
@@ -378,6 +235,58 @@
    "kind": "sport",
    "emoji": "⚽",
    "blurb": "A loud, fun night of local football with the yellow army."
+  },
+  {
+   "title": "Rosebank Sunday Market",
+   "date": "2026-12-06",
+   "end": "",
+   "time": "09:00",
+   "venue": "Rosebank Mall rooftop, level 4",
+   "area": "Rosebank",
+   "price": "Free",
+   "url": "https://whatsoninjoburg.com/festive-markets-joburg-pretoria/",
+   "kind": "market",
+   "emoji": "🛍️",
+   "blurb": "Rooftop browsing with food stalls and crafts on a Sunday morning."
+  },
+  {
+   "title": "The Firs Christmas Antique Fair",
+   "date": "2026-12-06",
+   "end": "",
+   "time": "10:00",
+   "venue": "The Firs, Biermann Ave",
+   "area": "Rosebank",
+   "price": "Free",
+   "url": "https://whatsoninjoburg.com/the-firs-antique-fair-in-rosebank/",
+   "kind": "market",
+   "emoji": "🕰️",
+   "blurb": "Hunt for vintage treasures and gifts side by side."
+  },
+  {
+   "title": "A Christmas Abroad: Chanticleer Singers",
+   "date": "2026-12-06",
+   "end": "",
+   "time": "15:00",
+   "venue": "Nazareth House Chapel",
+   "area": "Waterkloof",
+   "price": "From R142",
+   "url": "https://www.quicket.co.za/events/398677-a-christmas-abroad-pretoria/",
+   "kind": "music",
+   "emoji": "🎶",
+   "blurb": "Festive choral music in a pretty chapel on a Sunday afternoon."
+  },
+  {
+   "title": "City Sightseeing Christmas Lights Tour",
+   "date": "2026-12-10",
+   "end": "2027-01-03",
+   "time": "17:45",
+   "venue": "Departs Holiday Inn, Oxford Rd",
+   "area": "Rosebank",
+   "price": "From R250",
+   "url": "https://citysightseeing.co.za/en/joburg/sunset-and-christmas-lights-tour",
+   "kind": "outdoors",
+   "emoji": "🚌",
+   "blurb": "Ride an open top bus at sunset to see the city's festive lights."
   },
   {
    "title": "The Billy Joel Experience",
@@ -419,6 +328,19 @@
    "blurb": "Clever, thoughtful stand-up from a South African comedy great."
   },
   {
+   "title": "A Festive Swing",
+   "date": "2026-12-11",
+   "end": "2026-12-20",
+   "time": "",
+   "venue": "The Teatro at Montecasino",
+   "area": "Fourways",
+   "price": "From R240",
+   "url": "https://www.tsogosun.com/whatson/montecasino-festive-swing/",
+   "kind": "music",
+   "emoji": "🎺",
+   "blurb": "A big band Christmas show you can sing along to."
+  },
+  {
    "title": "Design Quarter Christmas and Decor Gift Show",
    "date": "2026-12-12",
    "end": "2026-12-13",
@@ -432,6 +354,32 @@
    "blurb": "Browse decor and gifts, then grab lunch at the centre."
   },
   {
+   "title": "Scheppel: Christmas Stars, Carols and Thunder",
+   "date": "2026-12-12",
+   "end": "2026-12-13",
+   "time": "15:00",
+   "venue": "Fairtree Atterbury Theatre",
+   "area": "Lynnwood",
+   "price": "R250",
+   "url": "https://www.seatme.co.za/events/scheppel-christmas-stars-carols-thunder-mtlhznng",
+   "kind": "music",
+   "emoji": "🎻",
+   "blurb": "Big violin and band versions of carols and film music."
+  },
+  {
+   "title": "The Jury Experience",
+   "date": "2026-12-12",
+   "end": "",
+   "time": "16:00",
+   "venue": "The Market Theatre",
+   "area": "Newtown",
+   "price": "From R450",
+   "url": "https://feverup.com/experiences/en/the-jury-experience/south-africa",
+   "kind": "theatre",
+   "emoji": "⚖️",
+   "blurb": "Play jurors together in an interactive courtroom drama, then argue the verdict over dinner."
+  },
+  {
    "title": "J. Cole: The Fall Off World Tour",
    "date": "2026-12-12",
    "end": "",
@@ -443,6 +391,19 @@
    "kind": "music",
    "emoji": "🎤",
    "blurb": "A huge stadium night to sing along to together."
+  },
+  {
+   "title": "Kind Earth XMas Market",
+   "date": "2026-12-13",
+   "end": "",
+   "time": "09:00",
+   "venue": "25 Braeside Rd",
+   "area": "Parkhurst",
+   "price": "Free",
+   "url": "https://whatsoninjoburg.com/festive-markets-joburg-pretoria/",
+   "kind": "food",
+   "emoji": "🌱",
+   "blurb": "A plant based food and makers market, easy for halaal friendly eating."
   },
   {
    "title": "Charl du Plessis Trio: Seasonal Swing",
@@ -484,6 +445,19 @@
    "blurb": "Smooth R&B on a midweek night out."
   },
   {
+   "title": "Arch Christmas Market",
+   "date": "2026-12-16",
+   "end": "2026-12-19",
+   "time": "",
+   "venue": "Melrose Arch Square",
+   "area": "Melrose Arch",
+   "price": "Free",
+   "url": "https://whatsoninjoburg.com/festive-things-to-do-in-johannesburg/",
+   "kind": "market",
+   "emoji": "🎁",
+   "blurb": "An open air gift and food market under the Melrose Arch lights."
+  },
+  {
    "title": "Brandy: All White Soul Sessions",
    "date": "2026-12-17",
    "end": "2026-12-18",
@@ -508,6 +482,19 @@
    "kind": "theatre",
    "emoji": "💃",
    "blurb": "An energetic festive dance show at a good price."
+  },
+  {
+   "title": "Candlelight: Christmas Classics",
+   "date": "2026-12-19",
+   "end": "",
+   "time": "18:00",
+   "venue": "Voortrekker Monument",
+   "area": "Pretoria",
+   "price": "From R395",
+   "url": "https://feverup.com/m/627886",
+   "kind": "music",
+   "emoji": "🕯️",
+   "blurb": "A string quartet plays carols by candlelight at a landmark."
   },
   {
    "title": "Mzansi Ballet: The Ginger Who Lost His Christmas Spark",
