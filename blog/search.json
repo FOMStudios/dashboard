@@ -1,0 +1,77 @@
+{
+  "updated": "2026-11-30",
+  "note": "Weekly snapshot of Google Search Console (last 28 days) for the blog ideas task. Written by the gallery Worker every Monday 04:00.",
+  "biz": {
+    "fom": {
+      "totals": {
+        "clicks": 1,
+        "impressions": 50,
+        "ctr": 2,
+        "position": 8.7
+      },
+      "top": [
+        {
+          "q": "fom",
+          "clicks": 0,
+          "seen": 8,
+          "pos": 10.3
+        },
+        {
+          "q": "fom contact number",
+          "clicks": 0,
+          "seen": 2,
+          "pos": 10.5
+        },
+        {
+          "q": "fom email",
+          "clicks": 0,
+          "seen": 1,
+          "pos": 6
+        },
+        {
+          "q": "fom studio",
+          "clicks": 0,
+          "seen": 4,
+          "pos": 5.8
+        },
+        {
+          "q": "fom website",
+          "clicks": 0,
+          "seen": 1,
+          "pos": 7
+        },
+        {
+          "q": "fom whatsapp",
+          "clicks": 0,
+          "seen": 1,
+          "pos": 9
+        },
+        {
+          "q": "sports photographer johannesburg",
+          "clicks": 0,
+          "seen": 2,
+          "pos": 18
+        }
+      ],
+      "almost": [
+        {
+          "q": "fom",
+          "seen": 8,
+          "pos": 10.3
+        }
+      ],
+      "blog": {}
+    },
+    "sba": {
+      "totals": {
+        "clicks": 0,
+        "impressions": 0,
+        "ctr": 0,
+        "position": 0
+      },
+      "top": [],
+      "almost": [],
+      "blog": {}
+    }
+  }
+}
