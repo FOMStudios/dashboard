@@ -1,277 +1,282 @@
 {
   "biz": "fom",
-  "generatedAt": "2026-11-23",
-  "weekOf": "2026-11-23",
-  "headline": "Giveaway goes live Tuesday and Black Friday 15% off runs Fri to Mon, with a festive lights tip reel to grow reach.",
+  "generatedAt": "2026-11-30",
+  "weekOf": "2026-11-30",
+  "headline": "Black Friday ends tonight, then a full push on the Mini Shoot giveaway (closes Mon 7 Dec 6pm) with a 2026 recap and Joburg Zoo lights reel for reach.",
   "ideas": [
     {
-      "id": "2026-11-23-1",
-      "day": "2026-11-24",
+      "id": "2026-11-30-1",
+      "day": "2026-11-30",
       "format": "Reel",
-      "length": "12 to 15 sec",
-      "campaign": "Mini Shoot giveaway",
-      "title": "Giveaway live: 30 minutes, 20 photos",
-      "why": "The giveaway opens today, and showing exactly what the winner gets makes people comment and tag friends right away.",
+      "length": "8 to 10 sec",
+      "campaign": "Black Friday 15% off",
+      "title": "Last day: a shoot as a Christmas gift",
+      "why": "Black Friday 15% off ends tonight and a shoot is an easy Christmas present for someone who has everything.",
       "hooks": [
         {
-          "text": "We're giving away a free shoot. Here's what you get.",
-          "formula": "Giveaway reveal"
+          "text": "Last day for 15% off. Then it's gone.",
+          "formula": "Deadline"
         },
         {
-          "text": "30 minutes. 20 photos. Zero rands.",
-          "formula": "Number stack"
+          "text": "Stuck on a Christmas gift? Give them photos.",
+          "formula": "Problem and fix"
         },
         {
-          "text": "Tag 2 friends and one of you could win this.",
-          "formula": "Direct call to action"
+          "text": "The gift that doesn't end up in a drawer.",
+          "formula": "Pattern twist"
         }
       ],
       "beats": [
         {
           "t": "0 to 1s",
-          "say": "Fast cut of you lifting the camera to your eye, text: FREE Mini Shoot"
+          "say": "Text on screen: LAST DAY 15% OFF. Quick flash of a gift bag being handed over."
         },
         {
-          "t": "1 to 6s",
-          "say": "Timer on screen counting 30 minutes while quick clips from a real Mini Shoot play"
+          "t": "1 to 5s",
+          "say": "Fast cuts of 4 favourite client photos (family, car, padel, event). Say: A FOM Studios shoot makes a proper Christmas gift."
         },
         {
-          "t": "6 to 10s",
-          "say": "Photos flick onto screen one after another, counter goes to 20"
+          "t": "5 to 8s",
+          "say": "Say: Book today with code FOMBLACKFRIDAY for 15% off any shoot. Ends tonight."
         },
         {
-          "t": "10 to 15s",
-          "say": "Say: Follow us, like the giveaway post and tag 2 friends. Closes Sunday 6 December at 6PM."
+          "t": "8 to 10s",
+          "say": "End card: WhatsApp 068 690 1120. Small line: our Mini Shoot giveaway is still open on the pinned post."
         }
       ],
-      "onScreen": "FREE Mini Shoot 📸\n30 minutes of coverage\n20 edited photos or 1 reel\nFollow, like, tag 2 friends\nCloses Sun 6 Dec, 6PM",
+      "onScreen": "LAST DAY: 15% off any shoot\nGive a shoot this Christmas\nCode FOMBLACKFRIDAY\nBook by tonight: 068 690 1120\nGiveaway still open, see pinned post",
       "shots": [
-        "Existing Mini Shoot or portrait footage",
-        "Close up of the camera shutter firing",
-        "Screen record of a gallery of 20 finished photos"
+        "Hands passing a gift bag or envelope (10 seconds of footage at home)",
+        "4 best client photos from this year as quick cuts",
+        "Existing FOM logo end card"
       ],
       "keywords": [
         "Joburg photographer",
-        "photoshoot giveaway",
-        "Johannesburg photoshoot"
+        "Christmas gift idea",
+        "photoshoot gift Johannesburg"
       ],
-      "caption": "We're giving away a FREE Mini Shoot in Joburg 🎁\n\nGrand prize: 1 free Mini Shoot (R500 value: 20 edited photos or one 30 second reel, 30 minutes of coverage). Runner-up gets 20% off a Mini Shoot, and every entrant gets 10% off a first booking.\n\nTo enter: follow @fom_studios_, like this post and tag 2 friends in the comments. Each new comment with 2 different friends is another entry. Share to your Story and tag us for a bonus entry.\n\nEntries close Sun 6 Dec at 18:00. Winners announced by Tue 8 Dec. SA residents 18+. Not sponsored by or associated with Instagram.\n\nWho are you tagging? 👇\n\n#joburgphotographer #johannesburg #giveawaysouthafrica"
+      "caption": "Last day for 15% off any FOM Studios shoot 🎁\n\nStuck on a Christmas gift? A family shoot, a car shoot or a padel reel is something they will actually use and keep. Book today and mention FOMBLACKFRIDAY for 15% off. Valid until tonight, 30 Nov, and it can't be combined with the giveaway.\n\nWhatsApp 068 690 1120 or tap Book a shoot on our website.\n\nPS our Mini Shoot giveaway is still running on the pinned post.\n\n#joburgphotographer #christmasgiftideas #fomstudios"
     },
     {
-      "id": "2026-11-23-2",
-      "day": "2026-11-26",
+      "id": "2026-11-30-2",
+      "day": "2026-12-02",
       "format": "Reel",
-      "length": "15 to 20 sec",
-      "campaign": "",
-      "title": "3 phone tips for festive light photos",
-      "why": "The Joburg Zoo Festival of Lights opens this week, and a quick useful tip reel is the kind people send to friends before they go, which is the strongest reach signal right now.",
+      "length": "12 to 15 sec",
+      "campaign": "Mini Shoot giveaway",
+      "title": "30 minutes in 15 seconds: what you could win",
+      "why": "Entries close Mon 7 Dec at 18:00, so showing exactly what the free Mini Shoot looks like gives people a reason to enter this week.",
       "hooks": [
         {
-          "text": "Your Christmas light photos look blurry? Fix it in 3 taps.",
-          "formula": "Problem and fix"
+          "text": "This is what a free Mini Shoot looks like.",
+          "formula": "Show the result"
         },
         {
-          "text": "Stop using flash at the Festival of Lights.",
-          "formula": "Stop doing this"
+          "text": "30 minutes. 20 photos. Watch.",
+          "formula": "Number stack"
         },
         {
-          "text": "Send this to whoever's taking the photos this December.",
+          "text": "You've got until Monday 6pm to win this.",
+          "formula": "Deadline"
+        }
+      ],
+      "beats": [
+        {
+          "t": "0 to 1s",
+          "say": "Big text: FREE MINI SHOOT. First frame is the best final photo."
+        },
+        {
+          "t": "1 to 9s",
+          "say": "Sped up behind the scenes of a real 30 minute shoot with a clock graphic ticking. Say: Joburg, this is 30 minutes with FOM Studios."
+        },
+        {
+          "t": "9 to 12s",
+          "say": "Quick flick through 5 of the edited photos. Say: 20 edited photos or one reel. Free."
+        },
+        {
+          "t": "12 to 15s",
+          "say": "Say: Follow, like the giveaway post and tag 2 friends. Entries close Monday 7 December at 6pm."
+        }
+      ],
+      "onScreen": "FREE Mini Shoot (R500 value)\n30 minutes of shooting\n20 edited photos or 1 reel\nFollow, like, tag 2 friends\nCloses Mon 7 Dec, 6pm",
+      "shots": [
+        "Behind the scenes from a recent short session, phone on a tripod in the corner",
+        "Clock or timer overlay in the edit",
+        "5 finished photos from the same shoot"
+      ],
+      "keywords": [
+        "Joburg photographer",
+        "free photoshoot giveaway",
+        "mini shoot Johannesburg"
+      ],
+      "caption": "30 minutes, 20 photos, and it could be yours for free 📸\n\nThis is what a FOM Studios Mini Shoot looks like from start to finish. Our giveaway prize is one free Mini Shoot (R500 value), the runner-up gets 20% off one, and every entrant gets 10% off a first booking.\n\nTo enter: follow @fom_studios_, like the giveaway post and comment tagging 2 friends. Entries close Monday 7 December at 6pm.\n\n#joburgphotographer #giveawaysouthafrica #fomstudios"
+    },
+    {
+      "id": "2026-11-30-3",
+      "day": "2026-12-03",
+      "format": "Carousel",
+      "length": "10 slides",
+      "campaign": "",
+      "title": "My 2026 in 10 frames",
+      "why": "Year end recap carousels get saved and shared through December and remind people of everything FOM shoots.",
+      "hooks": [
+        {
+          "text": "2026 in 10 frames. Number 1 still gives me chills.",
+          "formula": "Curiosity tease"
+        },
+        {
+          "text": "One year of Joburg through my lens.",
+          "formula": "Story opener"
+        },
+        {
+          "text": "Which one is your favourite? Tell me the number.",
+          "formula": "Question"
+        }
+      ],
+      "beats": [
+        {
+          "t": "Slide 1",
+          "say": "Strongest photo of the year, text: My 2026 in 10 frames"
+        },
+        {
+          "t": "Slide 2 to 3",
+          "say": "Sport: a padel shot and a cycling shot, one short line each on the story behind it"
+        },
+        {
+          "t": "Slide 4 to 5",
+          "say": "Cars: best car shoot frame and a night or rolling shot"
+        },
+        {
+          "t": "Slide 6 to 7",
+          "say": "Events and year end functions, brand shoot"
+        },
+        {
+          "t": "Slide 8 to 9",
+          "say": "Family and portrait, wedding if you have one you can share"
+        },
+        {
+          "t": "Slide 10",
+          "say": "Thank you Joburg. Want to be in my 2027 frames? WhatsApp 068 690 1120"
+        }
+      ],
+      "onScreen": "My 2026 in 10 frames\n(one short line per slide: where and what)\nThank you Joburg\nBe in my 2027 frames: 068 690 1120",
+      "shots": [
+        "Pick 10 of the best stills from this year's shoots, one per category, strongest first",
+        "Export at 1080 x 1350, same border or colour grade on all"
+      ],
+      "keywords": [
+        "Joburg photographer",
+        "Johannesburg sports photographer",
+        "car photography Joburg"
+      ],
+      "caption": "2026 in 10 frames. Number 1 still gives me chills 📸\n\nPadel, cycling, cars, year end functions, brands and a lot of very patient families. Thank you to everyone who stood in front of my camera this year.\n\nTell me in the comments which number is your favourite, and WhatsApp 068 690 1120 if you want to be in my 2027 frames.\n\n#joburgphotographer #yearinreview #fomstudios"
+    },
+    {
+      "id": "2026-11-30-4",
+      "day": "2026-12-04",
+      "format": "Reel",
+      "length": "12 to 15 sec",
+      "campaign": "",
+      "title": "Festival of Lights at Joburg Zoo",
+      "why": "The Joburg Zoo Festival of Lights runs Thursdays to Sundays from 26 Nov to 3 Jan, and glowing night scenes are what people scroll for in December.",
+      "hooks": [
+        {
+          "text": "Joburg Zoo at night looks like this right now.",
+          "formula": "Location reveal"
+        },
+        {
+          "text": "POV: your family photos, but make them glow.",
+          "formula": "POV"
+        },
+        {
+          "text": "Send this to the person you're taking to the lights.",
           "formula": "Send to a friend"
         }
       ],
       "beats": [
         {
           "t": "0 to 1s",
-          "say": "Bad blurry, flash-blown photo of festive lights, big red X"
+          "say": "Widest, brightest shot of the light displays. Text: Joburg Zoo Festival of Lights"
         },
         {
-          "t": "1 to 6s",
-          "say": "Tip 1: flash off, tap your subject and slide exposure down a little"
+          "t": "1 to 8s",
+          "say": "Slow walking shots of a couple or family through the lights, cut to the beat. Say: Festival of Lights is on at Joburg Zoo, Thursday to Sunday nights."
         },
         {
-          "t": "6 to 11s",
-          "say": "Tip 2: hold the phone with both hands against your chest or lean on a railing"
+          "t": "8 to 12s",
+          "say": "Two or three still photos of them lit by the displays. Say: Schools close next week, so this is a lovely family night out."
         },
         {
-          "t": "11 to 16s",
-          "say": "Tip 3: stand your people close to the lights so the glow lights their faces"
-        },
-        {
-          "t": "16 to 20s",
-          "say": "Before and after side by side. Say: Want proper photos? That's what we do in Joburg."
+          "t": "12 to 15s",
+          "say": "Say: Want photos like this of your family? Book a Mini Shoot, WhatsApp 068 690 1120."
         }
       ],
-      "onScreen": "Flash OFF\nTap the face, slide exposure down\nBrace the phone\nStand close to the lights\nSave this for December ✨",
+      "onScreen": "Joburg Zoo Festival of Lights\nThu to Sun nights until 3 Jan\nTickets on Webtickets\nWant photos like this? 068 690 1120",
       "shots": [
-        "Any festive lights in Joburg (a mall display, a street, your own house lights)",
-        "Phone screen recording of the exposure slider",
-        "One before and after pair shot on your phone"
+        "Film on Thu 3 Dec at the Joburg Zoo, Jan Smuts Avenue (check the zoo's camera rules before you go)",
+        "A friend's family or couple walking slowly through the lights, wide open on a fast prime",
+        "3 stills of their faces lit by the displays"
       ],
       "keywords": [
-        "Christmas lights photos",
-        "Joburg photographer",
-        "phone photography tips"
+        "Joburg Zoo Festival of Lights",
+        "Joburg family photographer",
+        "things to do in Joburg December"
       ],
-      "caption": "Flash off is tip number one, trust us ✨\n\nThree quick fixes for festive light photos on your phone: turn the flash off, tap the face and slide the exposure down, and stand your people close to the lights so the glow does the work.\n\nSend this to the friend who always takes the group photo.\n\nAnd if you'd rather just be in the photos, we're on 068 690 1120 or the website.\n\n#joburgphotographer #christmaslights #phonephotography"
+      "caption": "Joburg Zoo at night looks like this right now ✨\n\nThe Festival of Lights is on Thursdays to Sundays until 3 January (tickets on Webtickets). We took a family along and the photos glow. A great night out once schools close.\n\nWant photos like this of your crew? A Mini Shoot is R500 for 30 minutes and 20 photos. WhatsApp 068 690 1120.\n\n#joburgzoo #joburgfamilyphotographer #fomstudios"
     },
     {
-      "id": "2026-11-23-3",
-      "day": "2026-11-27",
-      "format": "Carousel",
-      "length": "6 slides",
-      "campaign": "Black Friday 15% off",
-      "title": "Black Friday: which shoot is yours?",
-      "why": "Black Friday 15% off starts today, and a simple pick your package carousel helps people decide fast before it ends on Monday.",
-      "hooks": [
-        {
-          "text": "15% off any shoot. Which one are you booking?",
-          "formula": "Question with offer"
-        },
-        {
-          "text": "Black Friday, but make it photos.",
-          "formula": "Pattern twist"
-        },
-        {
-          "text": "Swipe to find your shoot. Code on the last slide.",
-          "formula": "Swipe promise"
-        }
-      ],
-      "beats": [
-        {
-          "t": "Slide 1",
-          "say": "15% OFF any FOM Studios shoot. Black Friday, 27 to 30 Nov. Swipe to pick yours."
-        },
-        {
-          "t": "Slide 2",
-          "say": "Mini Shoot R500: 30 minutes, 20 photos or 1 reel. For a quick portrait or a gift."
-        },
-        {
-          "t": "Slide 3",
-          "say": "Photography from R800: 2 hours. For families, events and brands."
-        },
-        {
-          "t": "Slide 4",
-          "say": "Videography from R1000. For car reels, sport and events."
-        },
-        {
-          "t": "Slide 5",
-          "say": "Photo and Video from R1500. For when you want both."
-        },
-        {
-          "t": "Slide 6",
-          "say": "Use code FOMBLACKFRIDAY when you book on 068 690 1120 or the website. Valid 27 to 30 Nov only."
-        }
-      ],
-      "onScreen": "Slide 1: 15% OFF any shoot\nSlide 2: Mini Shoot R500\nSlide 3: Photography from R800\nSlide 4: Videography from R1000\nSlide 5: Photo and Video from R1500\nSlide 6: Code FOMBLACKFRIDAY, 27 to 30 Nov",
-      "shots": [
-        "One strong existing photo behind each package slide: portrait, family, car, padel or event"
-      ],
-      "keywords": [
-        "Black Friday photoshoot",
-        "Joburg photographer",
-        "photoshoot deal Johannesburg"
-      ],
-      "caption": "Black Friday is here: 15% off any FOM Studios shoot 📸\n\nBook from Fri 27 to Mon 30 November and use code FOMBLACKFRIDAY. Swipe to see which shoot fits you, from a quick Mini Shoot to full photo and video.\n\nA shoot also makes a cool Christmas gift that won't sit in a drawer.\n\nComment the slide number you'd pick, or book on 068 690 1120 or the website.\n\nValid 27 to 30 Nov only. Can't be combined with the giveaway prizes or code. Our giveaway is still open too, check the pinned post.\n\n#blackfridaysouthafrica #joburgphotographer #photoshoot"
-    },
-    {
-      "id": "2026-11-23-4",
-      "day": "2026-11-28",
-      "format": "Reel",
-      "length": "8 to 12 sec",
-      "campaign": "Mini Shoot giveaway",
-      "title": "Tag your padel partner (and one more)",
-      "why": "Saturday is padel day, and a fun tag your partner reel pushes the giveaway entry rule of tagging 2 friends.",
-      "hooks": [
-        {
-          "text": "Tag the padel partner who always blames you for the point.",
-          "formula": "Tag someone"
-        },
-        {
-          "text": "POV: your padel game finally gets filmed properly.",
-          "formula": "POV"
-        },
-        {
-          "text": "This is how your padel smash should look.",
-          "formula": "Show the result"
-        }
-      ],
-      "beats": [
-        {
-          "t": "0 to 1s",
-          "say": "Slow motion smash at the net, text: Tag your padel partner"
-        },
-        {
-          "t": "1 to 5s",
-          "say": "Quick cuts of rallies, high fives and a funny miss"
-        },
-        {
-          "t": "5 to 9s",
-          "say": "Freeze frame on a great shot, text: Win a FREE Mini Shoot"
-        },
-        {
-          "t": "9 to 12s",
-          "say": "Text: Tag 2 friends on our giveaway post. Closes Sun 6 Dec, 6PM."
-        }
-      ],
-      "onScreen": "Tag your padel partner 🎾\nWin a FREE Mini Shoot\nFollow, like, tag 2 friends\nCloses Sun 6 Dec, 6PM",
-      "shots": [
-        "Existing padel league footage",
-        "Slow motion smash",
-        "One funny miss or celebration"
-      ],
-      "keywords": [
-        "padel Johannesburg",
-        "padel videographer",
-        "Joburg padel"
-      ],
-      "caption": "Tag the padel partner who always blames you 😂🎾\n\nWant your games filmed like this? Our giveaway is still open: win a free Mini Shoot (R500 value: 20 edited photos or one 30 second reel, 30 minutes of coverage).\n\nFollow @fom_studios_, like the giveaway post and tag 2 friends there. Entries close Sun 6 Dec at 18:00.\n\nRunning a padel league? Ask us about weekly reels on 068 690 1120.\n\n#padelsouthafrica #padeljohannesburg #joburgvideographer"
-    },
-    {
-      "id": "2026-11-23-5",
-      "day": "2026-11-29",
+      "id": "2026-11-30-5",
+      "day": "2026-12-06",
       "format": "Story",
-      "length": "4 frames",
-      "campaign": "Black Friday 15% off",
-      "title": "Black Friday ends tomorrow: story set",
-      "why": "Monday is the last day of the code, so a Sunday story push reaches people who saw the carousel but did not book yet.",
+      "length": "5 frames",
+      "campaign": "Mini Shoot giveaway",
+      "title": "Giveaway closes tomorrow: story countdown",
+      "why": "Entries close Mon 7 Dec at 18:00, so a countdown sticker the day before catches the people who meant to enter and forgot.",
       "hooks": [
         {
-          "text": "Last call: 15% off ends tomorrow.",
+          "text": "Tomorrow 6pm. Have you entered yet?",
           "formula": "Deadline"
         },
         {
-          "text": "Still thinking about that shoot?",
+          "text": "Who are you bringing to your free shoot?",
           "formula": "Question"
+        },
+        {
+          "text": "Quick, tag 2 friends before Monday.",
+          "formula": "Direct call to action"
         }
       ],
       "beats": [
         {
           "t": "Frame 1",
-          "say": "Photo from a recent shoot with text: Black Friday 15% off ends tomorrow"
+          "say": "Countdown sticker to Mon 7 Dec 18:00 over a favourite Mini Shoot photo. Text: Giveaway closes tomorrow 6pm"
         },
         {
           "t": "Frame 2",
-          "say": "Poll sticker: Which shoot would you book? Mini Shoot or Photo and Video"
+          "say": "Poll sticker: Who would you bring? Partner / The family"
         },
         {
           "t": "Frame 3",
-          "say": "Code FOMBLACKFRIDAY with a link sticker to the website. Valid until Mon 30 Nov."
+          "say": "Show the prizes: free Mini Shoot, runner-up 20% off, every entrant 10% off a first booking"
         },
         {
           "t": "Frame 4",
-          "say": "Reshare the giveaway post: still open until Sun 6 Dec, 6PM"
+          "say": "How to enter: follow, like the giveaway post, tag 2 friends. More comments with 2 different friends means more entries"
+        },
+        {
+          "t": "Frame 5",
+          "say": "Share the giveaway post to Story with the text: Bonus entry if you share and tag us"
         }
       ],
-      "onScreen": "15% off ends tomorrow\nWhich shoot would you book?\nCode FOMBLACKFRIDAY\nGiveaway still open 🎁",
+      "onScreen": "Giveaway closes tomorrow 6pm\nWho would you bring?\nFree Mini Shoot / 20% off / 10% off for everyone\nFollow, like, tag 2 friends\nShare to your Story for a bonus entry",
       "shots": [
-        "Best photo from this month",
-        "Screenshot of the giveaway post to reshare"
+        "Use photos and the reel from Wednesday's Mini Shoot post",
+        "Countdown and poll stickers, giveaway post shared as the last frame"
       ],
       "keywords": [
-        "Joburg photographer",
-        "Black Friday photoshoot"
+        "FOM Studios giveaway",
+        "Joburg photographer"
       ],
-      "caption": "Black Friday 15% off ends tomorrow, Mon 30 Nov. Use FOMBLACKFRIDAY when you book on 068 690 1120 or the website. Can't be combined with the giveaway.\n\n#joburgphotographer #blackfridaysouthafrica #photoshoot"
+      "caption": "Story only, no caption needed. Frame 1 text: Giveaway closes tomorrow at 6pm ⏳ Follow @fom_studios_, like the giveaway post and tag 2 friends. #fomstudios #joburgphotographer #giveawaysouthafrica"
     }
   ]
 }
