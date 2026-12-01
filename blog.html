@@ -196,6 +196,7 @@ html[data-theme=dark] .bl-setup{background:#3a2c12;color:#f3dfa6}
 .bl-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--bg-pill);border:1px solid var(--line);color:var(--ink-soft);align-self:flex-start}
 .bl-chip.live{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
 .bl-chip.wr{background:#efeaff;color:#4a32b5;border-color:#d6cdfa}
+.bl-chip.fx{background:#e6f6ec;color:#1f7a45;border-color:#bfe5cc}
 .bl-chip.kw{background:#e9f0fb;color:#02367B;border-color:#c9daf3}
 .bl-post{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .bl-post:first-child{border-top:0}
@@ -379,7 +380,8 @@ html[data-theme=dark] .bl-consent{background:#3a3016;color:#f3dfa6}
     <span class="st" id="eSt">Saved</span>
     <span class="sp"></span>
     <button type="button" class="bl-btn sm ai" id="eAI" title="Claude writes the post from your notes and photos">✨ Write it for me</button>
-    <button type="button" class="bl-btn sm ai" id="eFix" title="Claude fixes the red and orange checks without changing your facts">✨ Fix SEO</button>
+    <button type="button" class="bl-btn sm ai" id="eFix" title="Claude fixes the red and orange checks now without changing your facts (needs the Claude key on the Worker)">✨ Fix SEO</button>
+    <button type="button" class="bl-btn sm" id="eFixT" title="Claude fixes every SEO check overnight and adds website photos that fit, ready to check in the morning">🌙 Fix SEO by tomorrow</button>
     <button type="button" class="bl-btn sm" id="ePrev">👁 Preview page</button>
     <button type="button" class="bl-btn sm" id="eShare" hidden>📣 Share</button>
     <button type="button" class="bl-btn sm" id="eUnpub" hidden>Take offline</button>
@@ -415,6 +417,7 @@ html[data-theme=dark] .bl-consent{background:#3a3016;color:#f3dfa6}
 <div class="toast" id="toast"></div>
 
 <script src="gsc.js?v=2"></script>
+<script src="photo-defaults.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 /* ============================================================
@@ -611,7 +614,7 @@ function listPage(tpl, live){
 }
 
 /* ---------- saving ---------- */
-function clean(p){ const o = {}; ['biz','title','keyword','slug','metaDesc','excerpt','body','notes','photos','cover','status','liveSlug','liveImgs','orderId','shoot','requestId','consent','createdAt','updatedAt','publishedAt','fromGallery'].forEach(k => { if(p[k] !== undefined) o[k] = p[k]; }); return o; }
+function clean(p){ const o = {}; ['biz','title','keyword','slug','metaDesc','excerpt','body','notes','photos','cover','status','liveSlug','liveImgs','orderId','shoot','requestId','consent','createdAt','updatedAt','publishedAt','fromGallery','fixReq','fixBefore','fixed'].forEach(k => { if(p[k] !== undefined) o[k] = p[k]; }); return o; }
 async function save(p, quiet){
   p.updatedAt = new Date().toISOString();
   await DB.collection('blogPosts').doc(p.id).set(clean(p));
@@ -639,8 +642,9 @@ function render(){
   $('blPosts').innerHTML = mine.length ? mine.map(p => { const c = checks(p), s = scoreOf(c.seo.concat(c.read)), ph = (p.photos || [])[coverIdx(p)];
     return '<div class="bl-post"><span class="im" style="' + (ph ? 'background-image:url(\'' + esc(imgUrl(p, ph)) + '\')' : '') + '"></span><div><b>' + esc(p.title || 'Untitled post') + '</b><small>' +
       (p.status === 'live' ? '<span class="bl-chip live">Live</span> ' : p.status === 'writing' ? '<span class="bl-chip wr">Claude is writing it, ready by tomorrow</span> ' : '<span class="bl-chip">Draft</span> ') +
+      (p.fixReq ? '<span class="bl-chip wr">🌙 Claude fixes the SEO tonight</span> ' : p.fixed && !p.fixed.seen ? '<span class="bl-chip fx">✨ Fixed by Claude: ' + esc(SCORE[p.fixed.before][0]) + ' to ' + esc(SCORE[p.fixed.after][0]) + ', ready to check</span> ' : '') +
       '<span class="bl-dot ' + s + '"></span>' + SCORE[s][0] + (p.keyword ? ' · ' + esc(p.keyword) : '') + (p.publishedAt ? ' · ' + esc(nice(p.publishedAt)) : '') + '</small></div><div class="r">' +
-      (p.status === 'live' ? '<a class="bl-btn sm" target="_blank" rel="noopener" href="' + esc(pageUrl(p.liveSlug || p.slug)) + '">View ↗</a><button type="button" class="bl-btn sm" data-share="' + esc(p.id) + '">📣 Share</button>' : '') + '<button type="button" class="bl-btn sm pri" data-open="' + esc(p.id) + '">Edit</button><button type="button" class="bl-btn sm" data-del="' + esc(p.id) + '" title="Delete">🗑</button></div></div>'; }).join('')
+      (p.status === 'live' ? '<a class="bl-btn sm" target="_blank" rel="noopener" href="' + esc(pageUrl(p.liveSlug || p.slug)) + '">View ↗</a><button type="button" class="bl-btn sm" data-share="' + esc(p.id) + '">📣 Share</button>' : '') + (s !== 'g' && !p.fixReq && p.status !== 'writing' ? '<button type="button" class="bl-btn sm" data-fixt="' + esc(p.id) + '" title="Claude fixes the SEO overnight and adds website photos that fit">🌙 Fix SEO</button>' : '') + '<button type="button" class="bl-btn sm pri" data-open="' + esc(p.id) + '">Edit</button><button type="button" class="bl-btn sm" data-del="' + esc(p.id) + '" title="Delete">🗑</button></div></div>'; }).join('')
     : '<p class="tr-sub" style="margin:0">No posts yet. Start from a shoot or an idea above, or tap New post.</p>';
 }
 
@@ -650,7 +654,8 @@ function openEd(p){
   CUR = p; $('blEd').classList.add('on'); document.body.style.overflow = 'hidden';
   Object.entries(F).forEach(([id, k]) => { $(id).value = p[k] || ''; });
   $('bConsent').checked = !!p.consent; $('bAddGal').hidden = !p.orderId;
-  $('eSt').textContent = p.status === 'live' ? 'Live · edits go online when you tap Update' : p.status === 'writing' ? 'Claude is writing this one, it will be here by tomorrow' : 'Draft';
+  $('eSt').textContent = p.fixReq ? 'Claude fixes the SEO on this one tonight. Edits you make now may be replaced.' : p.fixed && !p.fixed.seen ? '✨ Fixed by Claude overnight (' + SCORE[p.fixed.before][0] + ' to ' + SCORE[p.fixed.after][0] + '). Read it through, then ' + (p.status === 'live' ? 'tap Update live post.' : 'publish.') : p.status === 'live' ? 'Live · edits go online when you tap Update' : p.status === 'writing' ? 'Claude is writing this one, it will be here by tomorrow' : 'Draft';
+  if(p.fixed && !p.fixed.seen){ p.fixed.seen = true; save(p, true).catch(() => {}); }
   paintEd();
 }
 function closeEd(){ if(CUR){ clearTimeout(SAVE_T); save(CUR, true).catch(()=>{}); } CUR = null; $('blEd').classList.remove('on'); document.body.style.overflow = ''; render(); }
@@ -705,7 +710,8 @@ async function writeAI(p){
 }
 async function requestDraft(p){
   const reqId = 'r' + rid();
-  try{ await api('/admin/blog-request', { request: Object.assign({ id:reqId }, aiInput(p)) }); p.requestId = reqId; p.status = 'writing'; await save(p, true); if(CUR === p) $('eSt').textContent = 'Claude is writing this one, it will be here by tomorrow'; toast('Asked Claude. The draft will be here by tomorrow morning.'); return true; }
+  const pick = await pickFor(p);
+  try{ await api('/admin/blog-request', { request: Object.assign({ id:reqId, mode:'draft', postId:p.id, pick }, aiInput(p)) }); p.requestId = reqId; p.status = 'writing'; await save(p, true); if(CUR === p) $('eSt').textContent = 'Claude is writing this one, it will be here by tomorrow'; toast('Asked Claude. The draft will be here by tomorrow morning.'); return true; }
   catch(e){ alert('Could not send the request: ' + e.message); return false; }
 }
 async function fixAI(){
@@ -713,19 +719,100 @@ async function fixAI(){
   if(!issues.length) return toast('Everything is green already.');
   busy('Claude is fixing the SEO…', 'Your facts stay the same.');
   try{ const j = await api('/admin/blog-ai', { task:'improve', post:{ title:p.title, keyword:p.keyword, metaDesc:p.metaDesc, body:p.body }, issues }); applyAI(p, j.post); Object.entries(F).forEach(([id, k]) => { $(id).value = p[k] || ''; }); paintEd(); await save(p); toast('Done. Read it through before you publish.'); }
-  catch(e){ alert(e.code === 'no-key' ? 'The instant writer is not set up yet (see the setup box on the Blog page).' : e.message); }
+  catch(e){ if(e.code === 'no-key'){ busy(); toast('The instant writer is not set up yet. Sending it to Claude for tonight instead.'); return requestFix(p); } alert(e.message); }
   finally{ busy(); }
 }
-/* drafts written overnight by the scheduled task */
+/* ---------- overnight help: Fix SEO by tomorrow, and website photos Claude picks for you ----------
+   The morning Claude task can only reach GitHub, so the dashboard keeps contact sheets of the WEBSITE photos
+   (already public) in blog/site-photos/<biz>/ (16 numbered photos per sheet + index.json). Client gallery photos never go there. */
+let SITEPH = null;
+async function sitePhotos(){
+  if(SITEPH) return SITEPH;
+  let l = BIZ === 'sba' ? [] : (window.FOM_PHOTO_DEFAULTS || []);
+  try{ const d = await DB.collection('siteContent').doc(BIZ === 'sba' ? 'portfolio_sba' : 'portfolio').get(); if(d.exists && d.data().json){ const j = JSON.parse(d.data().json); if(Array.isArray(j) && j.length) l = j; } }catch(e){}
+  SITEPH = l.filter(x => x && x.src && !x.hide).slice(0, 320).map((x, i) => ({ id:String(x.id || 'p' + i).slice(0, 40), src:String(x.src), cap:String(x.cap || ''), cat:String(x.cat || ''), alt:String(x.alt || '') }));
+  return SITEPH;
+}
+const siteSrc = x => x.src.indexOf('r2:') === 0 ? WORKER + '/file?g=portfolio%2F&n=' + encodeURIComponent(x.src.slice(3)) : 'https://www.fomstudios.co.za/' + x.src.replace(/^\//, '');
+const PER = 16, TILE = 380;
+async function ensureSheets(){
+  const ph = await sitePhotos(); if(!ph.length) return false;
+  const hash = ph.map(x => x.id + '=' + x.src + '=' + x.cap).join('|').split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) + '-' + ph.length;
+  const key = 'fom.blog.sheets.' + BIZ;
+  try{ if(localStorage.getItem(key) === hash) return true; }catch(e){}
+  let old = null;
+  try{ const r = await fetch('blog/site-photos/' + BIZ + '/index.json?d=' + Date.now(), { cache:'no-store' }); if(r.ok) old = await r.json(); }catch(e){}
+  if(old && old.hash === hash){ try{ localStorage.setItem(key, hash); }catch(e){} return true; }
+  const n = Math.ceil(ph.length / PER), sheets = [], idx = { updated:today(), hash, biz:BIZ, note:'Website photos (already public) for the morning Claude task to pick blog photos from. Made by blog.html. Each sheet shows up to 16 photos with their number in the corner.', photos:[] };
+  for(let si = 0; si < n; si++){
+    busy('Getting your website photos ready for Claude…', 'Sheet ' + (si + 1) + ' of ' + n + ' (only needed when your photos change)');
+    const part = ph.slice(si * PER, si * PER + PER), c = document.createElement('canvas'); c.width = 4 * TILE; c.height = Math.ceil(part.length / 4) * TILE;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await Promise.all(part.map(async (p, i) => {
+      const no = si * PER + i + 1, cx = (i % 4) * TILE, cy = Math.floor(i / 4) * TILE;
+      idx.photos.push({ no, id:p.id, sheet:si + 1, cap:p.cap, cat:p.cat, alt:p.alt });
+      try{
+        const bmp = await createImageBitmap(await (await fetch(siteSrc(p))).blob(), { imageOrientation:'from-image' });
+        const s = Math.max((TILE - 6) / bmp.width, (TILE - 6) / bmp.height), w = bmp.width * s, h = bmp.height * s;
+        x.save(); x.beginPath(); x.rect(cx + 3, cy + 3, TILE - 6, TILE - 6); x.clip(); x.drawImage(bmp, cx + 3 + (TILE - 6 - w) / 2, cy + 3 + (TILE - 6 - h) / 2, w, h); x.restore(); bmp.close && bmp.close();
+      }catch(e){ x.fillStyle = '#ddd'; x.fillRect(cx + 3, cy + 3, TILE - 6, TILE - 6); }
+      x.fillStyle = 'rgba(0,0,0,.72)'; x.fillRect(cx + 3, cy + 3, 64, 38); x.fillStyle = '#fff'; x.font = 'bold 28px Arial,sans-serif'; x.fillText(String(no), cx + 11, cy + 33);
+    }));
+    sheets.push(c.toDataURL('image/jpeg', 0.72)); c.width = c.height = 0;
+  }
+  idx.photos.sort((a, b) => a.no - b.no);
+  try{ await api('/admin/blog-photos', { sheets, index:idx, oldSheets:old && old.photos ? Math.ceil(old.photos.length / PER) : 0 }); try{ localStorage.setItem(key, hash); }catch(e){} return true; }
+  catch(e){ console.warn('photo sheets', e); return false; }
+  finally{ busy(); }
+}
+/* how many website photos Claude should add: a post with none gets 3 to 6, a post with 1 or 2 is topped up, 3 or more is left alone */
+async function pickFor(p){
+  const have = (p.photos || []).length; if(have >= 3) return null;
+  if(!(await ensureSheets())) return null;
+  return have ? { min:1, max:5 - have } : { min:3, max:6 };
+}
+async function requestFix(p){
+  if(p.status === 'writing') return toast('Claude is still writing this one. Fix it once the draft is here.');
+  if(p.fixReq) return toast('Already asked. It will be fixed by tomorrow morning.');
+  if(!String(p.body || '').trim() && !p.title) return toast('Write a few lines or a title first, or use Draft by tomorrow.');
+  const c = checks(p), issues = c.seo.concat(c.read).filter(x => x.s !== 'g').map(x => x.t);
+  const reqId = 'f' + rid(), pick = await pickFor(p);
+  if(!issues.length && !pick) return toast('Everything is green already.');
+  try{
+    await api('/admin/blog-request', { request: Object.assign({ id:reqId, mode:'fix', postId:p.id, pick, issues, lockSlug:p.status === 'live' || !!p.liveSlug, live:p.status === 'live',
+      post:{ title:p.title, keyword:p.keyword, slug:p.slug, metaDesc:p.metaDesc, excerpt:p.excerpt, body:p.body } }, aiInput(p)) });
+    p.fixReq = reqId; p.fixBefore = scoreOf(c.seo.concat(c.read)); await save(p, true);
+    if(CUR === p) $('eSt').textContent = 'Claude fixes the SEO on this one tonight. Edits you make now may be replaced.';
+    toast('Sent to Claude. ' + (pick ? 'SEO fixed and website photos added by ' : 'SEO fixed by ') + 'tomorrow morning.');
+  }catch(e){ alert('Could not send it: ' + e.message); }
+}
+/* add the website photos Claude picked (copied into the post's own folder, like an upload) */
+async function addPicks(p, picks){
+  const ph = await sitePhotos(); let k = 0;
+  for(const pk of (picks || []).slice(0, 6)){
+    const x = ph.find(y => y.id === pk.id); if(!x) continue;
+    try{ await addPhoto(p, await (await fetch(siteSrc(x))).blob(), String(pk.alt || x.alt || x.cap || '').slice(0, 160)); k++; }catch(e){ console.warn('pick', e); }
+  }
+  return k;
+}
+/* drafts and fixes written overnight by the scheduled task */
 async function pullDrafts(){
   try{
     const r = await fetch('blog/drafts.json?d=' + Date.now(), { cache:'no-store' }); if(!r.ok) return;
     const j = await r.json(), list = (j.drafts || []).filter(d => (d.biz || 'fom') === BIZ);
-    for(const p of POSTS.filter(x => x.status === 'writing' && x.requestId)){
-      const d = list.find(x => x.id === p.requestId); if(!d) continue;
-      applyAI(p, d); p.status = 'draft'; await save(p, true); toast('Claude finished your draft: ' + (p.title || 'new post'));
+    for(const p of POSTS.filter(x => (x.status === 'writing' && x.requestId) || x.fixReq)){
+      const fix = !!p.fixReq, d = list.find(x => x.id === (fix ? p.fixReq : p.requestId)); if(!d) continue;
+      busy(fix ? 'Adding Claude\'s SEO fixes…' : 'Adding Claude\'s draft…', p.title || '');
+      const before = fix ? (p.fixBefore || scoreOf(checks(p).seo.concat(checks(p).read))) : null;
+      applyAI(p, d);
+      const added = await addPicks(p, d.pick);
+      if(added && (p.photos || []).length === added) p.cover = 0;
+      if(fix){ p.fixed = { at:new Date().toISOString(), before, after:scoreOf(checks(p).seo.concat(checks(p).read)), photos:added }; delete p.fixReq; delete p.fixBefore; }
+      else p.status = 'draft';
+      await save(p, true); busy();
+      toast(fix ? 'Claude fixed the SEO: ' + (p.title || 'your post') + (added ? ' (+' + added + ' photo' + (added === 1 ? '' : 's') + ')' : '') : 'Claude finished your draft: ' + (p.title || 'new post') + (added ? ' with ' + added + ' photos' : ''));
     }
-  }catch(e){}
+  }catch(e){ console.warn(e); busy(); }
 }
 async function loadIdeas(){ try{ const r = await fetch('blog/ideas.json?d=' + Date.now(), { cache:'no-store' }); if(r.ok){ const j = await r.json(); IDEAS = j.ideas || []; if(j.updated) $('blIdeasSub').textContent = 'From Claude\'s weekly look at what\'s trending and coming up (updated ' + nice(j.updated) + '). Every idea comes with a keyword people are searching for.'; } }catch(e){} }
 
@@ -934,6 +1021,7 @@ function wire(){
   $('ePrev').onclick = previewPage;
   $('eShare').onclick = () => shareSheet(CUR);
   $('eFix').onclick = fixAI;
+  $('eFixT').onclick = async () => { if(CUR){ clearTimeout(SAVE_T); await save(CUR, true).catch(() => {}); await requestFix(CUR); } };
   $('eAI').onclick = async () => {
     const p = CUR; if(!String(p.notes).trim() && !String(p.title).trim()) return alert('Write a few notes (what, where, highlights) or a title first, so Claude knows what to write about.');
     if(String(p.body).trim() && !confirm('Replace the current text with a new draft from Claude?')) return;
@@ -967,7 +1055,8 @@ function wire(){
     else if(k === 'book') insertAt(BIZ === 'sba' ? '[book your shoot](/shotbya/contact.html)' : '[book your shoot](/contact.html)');
   });
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-open],[data-del],[data-shoot],[data-noshoot],[data-idea],[data-share],[data-rng],[data-gscq]'); if(!t) return;
+    const t = e.target.closest('[data-open],[data-del],[data-shoot],[data-noshoot],[data-idea],[data-share],[data-rng],[data-gscq],[data-fixt]'); if(!t) return;
+    if(t.dataset.fixt){ const p = POSTS.find(x => x.id === t.dataset.fixt); if(p){ t.disabled = true; await requestFix(p); render(); } return; }
     if(t.dataset.gscq){ const p = newPost({ keyword:t.dataset.gscq, notes:'People search Google for: ' + t.dataset.gscq + '. Write a helpful post that answers this search.' }); await save(p, true); openEd(p); return; }
     if(t.dataset.rng){ document.querySelectorAll('#blRng button').forEach(b => b.classList.toggle('on', b === t)); return report(+t.dataset.rng); }
     if(t.dataset.share){ const p = POSTS.find(x => x.id === t.dataset.share); if(p) shareSheet(p); return; }

@@ -1718,6 +1718,21 @@ async function handleBlog(path, request, env) {
     }
   }
 
+  /* Website photo contact sheets for the morning Claude task (it can only reach GitHub, so it looks at these to pick photos).
+     Only photos that are already public on the website go here: the dashboard repo is public. */
+  if (path === '/admin/blog-photos') {
+    if (!env.GH_TOKEN) return json({ error: 'No GH_TOKEN secret on the Worker.' }, 503);
+    const dir = 'blog/site-photos/' + biz + '/', sheets = (b.sheets || []).slice(0, 20), idx = b.index && typeof b.index === 'object' ? b.index : null;
+    if (!idx || !sheets.every(x => typeof x === 'string' && x.length < 1600000)) return json({ error: 'bad sheets' }, 400);
+    try {
+      const files = sheets.map((x, i) => ({ path: dir + 'sheet-' + (i + 1) + '.jpg', b64: x.replace(/^data:image\/jpeg;base64,/, '') }));
+      files.push({ path: dir + 'index.json', b64: b64utf8(JSON.stringify(idx, null, 1) + '\n') });
+      const removes = []; for (let i = sheets.length + 1; i <= (+b.oldSheets || 0) && i <= 40; i++) removes.push(dir + 'sheet-' + i + '.jpg');
+      const sha = await ghCommit(env, GH_REPO, files, removes, 'Website photo sheets for blog photo picks (' + biz + ')');
+      return json({ ok: true, commit: sha });
+    } catch (e) { return json({ error: String(e.message || e) }, 502); }
+  }
+
   if (path === '/admin/blog-request') {
     if (!env.GH_TOKEN) return json({ error: 'No GH_TOKEN secret on the Worker.' }, 503);
     const rq = b.request || {}, id = String(rq.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
@@ -1729,7 +1744,15 @@ async function handleBlog(path, request, env) {
       data.requests = (data.requests || []).filter(x => x.id !== id && (x.status === 'pending' || Date.parse(x.at || 0) > Date.now() - 30 * 864e5));
       data.requests.push({ id, biz, at: new Date().toISOString(), status: 'pending', topic: String(rq.topic || '').slice(0, 300), keyword: String(rq.keyword || '').slice(0, 100), notes: String(rq.notes || '').slice(0, 3000),
         shoot: rq.shoot && typeof rq.shoot === 'object' ? { what: String(rq.shoot.what || '').slice(0, 200), date: String(rq.shoot.date || '').slice(0, 20), where: String(rq.shoot.where || '').slice(0, 200), product: String(rq.shoot.product || '').slice(0, 100) } : null,
-        photos: (rq.photos || []).slice(0, 12).map(p => ({ n: String(p.n || '').slice(0, 120), hint: String(p.hint || '').slice(0, 200) })) });
+        photos: (rq.photos || []).slice(0, 12).map(p => ({ n: String(p.n || '').slice(0, 120), hint: String(p.hint || '').slice(0, 200) })),
+        mode: rq.mode === 'fix' ? 'fix' : 'draft', postId: String(rq.postId || '').slice(0, 40),
+        pick: rq.pick && +rq.pick.max > 0 ? { min: Math.max(0, Math.min(6, +rq.pick.min || 0)), max: Math.max(1, Math.min(6, +rq.pick.max || 1)) } : null });
+      if (rq.mode === 'fix' && rq.post && typeof rq.post === 'object') {
+        const last = data.requests[data.requests.length - 1], P = rq.post, t = (v, n) => String(v || '').slice(0, n);
+        last.post = { title: t(P.title, 200), keyword: t(P.keyword, 100), slug: t(P.slug, 80), metaDesc: t(P.metaDesc, 400), excerpt: t(P.excerpt, 600), body: t(P.body, 20000) };
+        last.lockSlug = !!rq.lockSlug; last.live = !!rq.live;
+        last.issues = (rq.issues || []).slice(0, 30).map(x => t(x, 200));
+      }
       const body = JSON.stringify(data, null, 2) + '\n';
       const r = await fetch('https://api.github.com/repos/' + GH_REPO + '/contents/blog/requests.json', { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghH(env)),
         body: JSON.stringify({ message: 'Blog draft request from the dashboard', content: b64utf8(body), sha: cur ? cur.sha : undefined, branch: 'main' }) });
