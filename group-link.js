@@ -29,6 +29,7 @@
     var s = document.createElement('style'); s.id = 'glCss';
     s.textContent = '.gl-box{max-width:620px;max-height:92vh;overflow:auto}.gl-f{margin:0 0 12px}.gl-f>label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}' +
       '.gl-f input[type=text],.gl-f input[type=date],.gl-f input:not([type]){width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--bg);color:var(--ink)}' +
+      '.gl-chips button.on{background:var(--accent,#02367B);color:#fff;border-color:transparent}.gl-hv{display:flex;gap:10px;align-items:center;margin-top:8px}.gl-hv small{font-size:12px;color:var(--ink-soft)}.gl-hv a{color:inherit;font-weight:700}.gl-hth{flex:none;width:84px;aspect-ratio:16/9;border-radius:8px;background-size:cover;background-color:#15161a}' +
       '.gl-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gl-chips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}' +
       '.gl-mode{display:grid;gap:6px}.gl-mode label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.gl-mode label.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}.gl-mode small{display:block;color:var(--ink-soft);font-size:12px}.gl-mode label.dis{opacity:.45;cursor:not-allowed}' +
       '.gl-pin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gl-pin input{width:110px!important;text-align:center;font-size:20px!important;font-weight:800;letter-spacing:.25em}' +
@@ -45,7 +46,7 @@
   async function sync(o){
     try{
       var res = await api('/admin/groups?order=' + encodeURIComponent(o.id)), mine = mineOf(o, res.groups);
-      for(var k = 0; k < mine.length; k++){ var g = mine[k]; var cv = o.galleryCover && o.galleryCover.n ? o.galleryCover : null, same = JSON.stringify(g.cover ? [g.cover.n, g.cover.fx, g.cover.fy] : null) === JSON.stringify(cv ? [cv.n, isFinite(parseFloat(cv.fx)) ? Math.round(cv.fx) : 50, isFinite(parseFloat(cv.fy)) ? Math.round(cv.fy) : 40] : null);
+      for(var k = 0; k < mine.length; k++){ var g = mine[k]; var cm = g.coverMode || 'client', cv = cm === 'client' ? (o.galleryCover && o.galleryCover.n ? o.galleryCover : null) : cm === 'own' ? g.cover || null : null, same = JSON.stringify(g.cover ? [g.cover.n, g.cover.fx, g.cover.fy] : null) === JSON.stringify(cv ? [cv.n, isFinite(parseFloat(cv.fx)) ? Math.round(cv.fx) : 50, isFinite(parseFloat(cv.fy)) ? Math.round(cv.fy) : 40] : null);
         if(!!g.client !== !!o.groupPicksOn || !same) await api('/admin/group', Object.assign({}, g, { client:!!o.groupPicksOn, cover:cv })); }
     }catch(x){ console.warn('group sync', x); }
   }
@@ -110,6 +111,7 @@
     var pinOn = !!g.pin, pinVal = g.pin || pin(), files = [], picked = null;
     var ov = modal('<h3>👥 ' + (g.s ? 'Change group link' : 'New group link') + '</h3><p class="lg-sub">One link for everyone at the event. Same gallery look as ' + e(o.customer || 'the client') + '\'s, only the photos you pick, and it ends on the date you set. Their own gallery and portal do not change.</p>' +
       '<div class="gl-f"><label>Title guests see</label><input id="glT" maxlength="80" value="' + e(g.title) + '"></div>' +
+      '<div class="gl-f"><label>Header guests see</label><div class="gl-chips" id="glH"><button type="button" data-h="client">' + (o._shoot ? 'Same as this shoot\'s gallery' : 'Same as ' + e(first(o)) + '\'s gallery') + '</button><button type="button" data-h="default">Business header</button><button type="button" data-h="own">Pick a photo</button></div><div id="glHv" class="gl-hv"></div></div>' +
       '<div class="gl-f"><label>Link ends on</label><input id="glE" type="date" value="' + e(g.expires) + '"><div class="gl-chips"><button type="button" data-d="7">7 days</button><button type="button" data-d="14">14 days</button><button type="button" data-d="30">30 days</button></div></div>' +
       '<div class="gl-f"><label>What guests can do</label><div class="gl-mode" id="glM">' + MODES.map(function(m){ var dis = m[0] === 'paid' && sba(); return '<label class="' + (g.mode === m[0] ? 'on' : '') + (dis ? ' dis' : '') + '"><input type="radio" name="glm" value="' + m[0] + '"' + (g.mode === m[0] ? ' checked' : '') + (dis ? ' disabled' : '') + '><span><b>' + m[1] + '</b><small>' + m[2] + (dis ? ' (FOM only for now)' : '') + '</small></span></label>'; }).join('') + '</div></div>' +
       '<div class="gl-f"><label>PIN</label><div class="gl-pin"><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;cursor:pointer"><input type="checkbox" id="glPo" style="width:18px;height:18px"' + (pinOn ? ' checked' : '') + '> Ask for a 4-digit PIN</label><input id="glP" inputmode="numeric" maxlength="4" value="' + e(pinVal) + '"' + (pinOn ? '' : ' disabled') + '></div><small style="color:var(--ink-soft);font-size:12px">Off: anyone with the link can open it.</small></div>' +
@@ -121,6 +123,22 @@
     ov.querySelectorAll('[data-d]').forEach(function(b){ b.onclick = function(){ $('glE').value = addDays(today(), +b.dataset.d); }; });
     $('glM').onchange = function(){ ov.querySelectorAll('#glM label').forEach(function(l){ l.classList.toggle('on', l.querySelector('input').checked); }); };
     $('glPo').onchange = function(){ $('glP').disabled = !this.checked; if(this.checked && !/^\d{4}$/.test($('glP').value)) $('glP').value = pin(); };
+    /* header: the client's own (follows it when you change theirs), the business header, or a photo just for this link */
+    var clientCv = o.galleryCover && o.galleryCover.n ? o.galleryCover : null, hMode = g.coverMode || 'client', hCov = hMode === 'own' && g.cover && g.cover.n ? g.cover : null;
+    if(hMode === 'own' && !hCov) hMode = 'client';
+    function drawH(){
+      ov.querySelectorAll('#glH [data-h]').forEach(function(b){ b.classList.toggle('on', b.dataset.h === hMode); });
+      var cv = hMode === 'own' ? hCov : hMode === 'client' ? clientCv : null;
+      $('glHv').innerHTML = (cv ? '<span class="gl-hth" style="background-image:url(\'' + e(W + '/file?g=' + encodeURIComponent(o.galleryFolder) + '&n=' + encodeURIComponent(cv.n)) + '\');background-position:' + (+cv.fx || 50) + '% ' + (+cv.fy || 40) + '%"></span>' : '') +
+        '<small>' + (hMode === 'own' ? 'Only this link uses it. <a href="#" id="glHc">Change photo</a>' : hMode === 'client' ? (cv ? 'Changes with theirs when you change their header.' : 'They use the business header right now.') : 'The header from the Website page.') + '</small>';
+      var c = $('glHc'); if(c) c.onclick = function(ev){ ev.preventDefault(); pickH(); };
+    }
+    function pickH(){
+      if(!window.FOM_COVER){ alert('Open this from the Database page to pick a photo.'); return; }
+      FOM_COVER.pick({ folder:o.galleryFolder, title:'Header for this group link', current:hCov, onSave:function(c){ hCov = c; hMode = 'own'; drawH(); } });
+    }
+    $('glH').onclick = function(ev){ var b = ev.target.closest('[data-h]'); if(!b) return; if(b.dataset.h === 'own'){ if(hCov){ hMode = 'own'; drawH(); } else pickH(); return; } hMode = b.dataset.h; drawH(); };
+    drawH();
     var CL = !!o.groupPicksOn;
     function count(){ if(CL) return; $('glN').textContent = '(' + picked.size + ' of ' + files.length + ')'; }
     function draw(){
@@ -144,7 +162,7 @@
       var all = !CL && picked.size === files.length;
       this.disabled = true; this.textContent = 'Saving...';
       try{
-        var r = await api('/admin/group', Object.assign({}, g, { biz:sba() ? 'sba' : 'fom', order:o.id, name:o.customer || '', folder:o.galleryFolder, cover:o.galleryCover && o.galleryCover.n ? o.galleryCover : null, title:$('glT').value.trim() || 'Event photos', date:o.shootDate || g.date || '', expires:$('glE').value, mode:mode, pin:usePin ? p : '', client:CL, shoot:o._shoot || '', files:CL ? [] : all ? null : files.filter(function(f){ return picked.has(f.name); }).map(function(f){ return f.name; }), on:true, salesUrl:mode === 'paid' ? (g.salesUrl || '') : '' }));
+        var r = await api('/admin/group', Object.assign({}, g, { biz:sba() ? 'sba' : 'fom', order:o.id, name:o.customer || '', folder:o.galleryFolder, cover:hMode === 'own' ? hCov : hMode === 'client' ? clientCv : null, coverMode:hMode, title:$('glT').value.trim() || 'Event photos', date:o.shootDate || g.date || '', expires:$('glE').value, mode:mode, pin:usePin ? p : '', client:CL, shoot:o._shoot || '', files:CL ? [] : all ? null : files.filter(function(f){ return picked.has(f.name); }).map(function(f){ return f.name; }), on:true, salesUrl:mode === 'paid' ? (g.salesUrl || '') : '' }));
         ov.remove(); show(o, r.group);
       }catch(x){ er.textContent = x.message; this.disabled = false; this.textContent = g.s ? 'Save changes' : 'Make the link'; }
     };

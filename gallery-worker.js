@@ -1000,6 +1000,7 @@ async function handleGroup(path, request, env, url, ctx) {
       files: Array.isArray(b.files) ? b.files.map(x => String(x).slice(0, 200)).slice(0, 3000) : null,
       mode: G_MODES.includes(b.mode) ? b.mode : 'free', pin: b.pin ? String(b.pin) : '', expires: b.expires,
       cover: b.cover && b.cover.n && !String(b.cover.n).includes('..') ? { n: String(b.cover.n).slice(0, 200), fx: gPct(b.cover.fx, 50), fy: gPct(b.cover.fy, 40) } : null,   // the client's gallery header (Database), so the group page looks the same
+      coverMode: ['client', 'default', 'own'].includes(b.coverMode) ? b.coverMode : (r.coverMode || 'client'),
       client: !!b.client, on: b.on !== false, shoot: String(b.shoot || r.shoot || '').replace(/[^a-z0-9]/g, '').slice(0, 20), salesUrl: /^https:\/\//.test(b.salesUrl || '') ? String(b.salesUrl).slice(0, 300) : (r.salesUrl || '')
     });
     if (r.client) { const pk = await R2J(env, gPicksKey(r.order, r.shoot), null); r.files = pk && Array.isArray(pk.picks) ? pk.picks : []; }

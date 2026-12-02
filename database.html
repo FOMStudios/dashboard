@@ -114,7 +114,9 @@ td.rm-col{width:38px;text-align:center;}
 .cov-crops small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);margin-bottom:3px;}
 .cov-crops .pc{width:100%;aspect-ratio:16/7;border-radius:8px;background-size:cover;background-color:#15161a;}
 .cov-crops .mob{width:62%;aspect-ratio:9/13;border-radius:8px;background-size:cover;background-color:#15161a;}
-@media(max-width:560px){.cov-focus{flex-direction:column;}.cov-crops{flex-direction:row;width:auto;align-items:flex-end;}.cov-crops>div{flex:1;}.cov-crops .mob{width:55%;}}
+#covBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+#covActs{flex:none;}
+@media(max-width:560px){.cov-focus{flex-direction:column;}.cov-full img{max-height:30vh;}.cov-crops{flex-direction:row;width:auto;align-items:flex-end;}.cov-crops>div{flex:1;min-width:0;}.cov-crops .mob{width:45%;}.cov-grid{overflow:visible;flex:none;}}
 .wa-cell{display:flex;gap:6px;align-items:center;} .wa-cell input{min-width:0;flex:1;}
 .wa-btn{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#25D366;color:#fff;display:grid;place-items:center;cursor:pointer;}
 .em-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px;} .em-cell input{width:100%;}
@@ -1155,11 +1157,14 @@ function confirmDelete(o){
    Pick one of the client's own gallery photos as the header of their gallery, and tap to set the focus point.
    Saved on the order as galleryCover {n, fx, fy}; the portal passes it to the gallery. With none set, the gallery
    uses the business header from the Website page (Client gallery header), then the built-in default. */
-let covO = null, covSel = null, covImgs = [];
-function showCover(o){
-  if(!o) return; covO = o; covImgs = []; covSel = o.galleryCover && o.galleryCover.n ? Object.assign({}, o.galleryCover) : null;
+let covO = null, covSel = null, covImgs = [], covCb = null;
+/* also used by the group link window to pick a header of its own: FOM_COVER.pick({ folder, title, current, onSave(cover) }) */
+window.FOM_COVER = { pick:function(x){ covCb = x.onSave; document.getElementById('covScrim').style.zIndex = 9500; showCover({ galleryFolder:x.folder, customer:x.title, galleryCover:x.current || null, _pick:true }, true); } };
+function showCover(o, keepCb){
+  if(!o) return; if(!keepCb){ covCb = null; document.getElementById('covScrim').style.zIndex = ''; }
+  covO = o; covImgs = []; covSel = o.galleryCover && o.galleryCover.n ? Object.assign({}, o.galleryCover) : null;
   const folder = cleanFolder(o.galleryFolder || '');
-  document.getElementById('covTitle').textContent = 'Gallery header for ' + (o.customer || 'this client');
+  document.getElementById('covTitle').textContent = o._pick ? o.customer : 'Gallery header for ' + (o.customer || 'this client');
   document.getElementById('covScrim').classList.add('on');
   if(!folder){ document.getElementById('covSub').textContent = ''; document.getElementById('covBody').innerHTML = '<p class="cov-hint">Set the Gallery Folder first, then choose one of their photos.</p>'; covButtons(false); return; }
   document.getElementById('covSub').textContent = 'Loading photos from ' + folder + '...';
@@ -1200,6 +1205,11 @@ function drawCover(){
 }
 function covButtons(ready){
   const o = covO, had = o && o.galleryCover && o.galleryCover.n;
+  if(covCb){
+    document.getElementById('covActs').innerHTML = (ready && covSel ? '<button class="btn" type="button" id="covSave">Use this header</button>' : '') + '<button class="btn ghost" type="button" id="covClose">Cancel</button>';
+    const sv = document.getElementById('covSave'); if(sv) sv.onclick = () => { const f = covCb; covClose(); f({ n:covSel.n, fx:covSel.fx, fy:covSel.fy }); };
+    document.getElementById('covClose').onclick = covClose; return;
+  }
   document.getElementById('covActs').innerHTML = (ready && covSel ? '<button class="btn" type="button" id="covSave">Save header</button>' : '') +
     (had ? '<button class="btn ghost" type="button" id="covClear">Use the business header</button>' : '') + (o && o.galleryCoverPrev && o.galleryCoverPrev.n && !(had && o.galleryCover.n === o.galleryCoverPrev.n) ? '<button class="btn ghost" type="button" id="covBack">&#8617; ' + (had ? 'Previous header' : 'Undo: bring back the last header') + '</button>' : '') + '<button class="btn ghost" type="button" id="covClose">Close</button>';
   const sv = document.getElementById('covSave'); if(sv) sv.onclick = () => { if(o.galleryCover && o.galleryCover.n) o.galleryCoverPrev = o.galleryCover; o.galleryCover = { n:covSel.n, fx:covSel.fx, fy:covSel.fy }; store.update(o.id); safeRender(); covClose(); if(window.FOM_GROUP) FOM_GROUP.sync(o); };
@@ -1207,7 +1217,7 @@ function covButtons(ready){
   const bk = document.getElementById('covBack'); if(bk) bk.onclick = () => { const cur = o.galleryCover; o.galleryCover = o.galleryCoverPrev; o.galleryCoverPrev = (cur && cur.n) ? cur : o.galleryCoverPrev; store.update(o.id); safeRender(); if(window.FOM_GROUP) FOM_GROUP.sync(o); covSel = Object.assign({}, o.galleryCover); drawCover(); document.getElementById('covSub').textContent = 'Header back for this client.'; };   // undo: swaps back, nothing to upload again
   document.getElementById('covClose').onclick = covClose;
 }
-function covClose(){ document.getElementById('covScrim').classList.remove('on'); }
+function covClose(){ document.getElementById('covScrim').classList.remove('on'); covCb = null; document.getElementById('covScrim').style.zIndex = ''; }
 document.getElementById('covScrim').onclick = e => { if(e.target.id === 'covScrim') covClose(); };
 
 /* ================= WHATSAPP MESSAGES ================= */
@@ -1279,10 +1289,10 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="activity.js?v=3"></script>
 <script>(function hookDl(){ let n=0; (function go(){ if(window.FOM_ACT){ FOM_ACT.on(()=>{ try{ if(OPEN_ID) renderPanel(); }catch(e){} }); return; } if(++n<40) setTimeout(go,500); })(); })();</script>
 <script src="vendor/qrcode.js"></script>
-<script src="group-link.js?v=6"></script>
+<script src="group-link.js?v=7"></script>
 <script src="gallery-previews.js?v=1"></script>
 <script src="gallery-upload.js?v=5"></script>
-<script src="shoots.js?v=2"></script>
+<script src="shoots.js?v=3"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>
