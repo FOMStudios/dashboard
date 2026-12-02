@@ -164,7 +164,7 @@
       var j = await (await fetch(W + '/list?g=' + encodeURIComponent(o.galleryFolder))).json();
       files = (j.files || []).filter(function(f){ return f.kind === 'image' || f.kind === 'video'; });
       picked = new Set(Array.isArray(g.files) ? g.files.filter(function(n){ return files.some(function(f){ return f.name === n; }); }) : files.map(function(f){ return f.name; }));
-      if(!picked.size && (g.client || !g.s)) files.forEach(function(f){ picked.add(f.name); });   // was "They choose" with nothing approved, or a new link: start with all ticked
+      if(!picked.size) files.forEach(function(f){ picked.add(f.name); });   // a link with no photos is no use: start with all ticked (e.g. it was "They choose" with nothing approved)
       draw();
     }catch(x){ $('glPh').innerHTML = '<div style="grid-column:1/-1;color:#b3261e;font-size:13px;padding:10px">Could not list the folder: ' + e(x.message) + '</div>'; files = []; picked = new Set(); }
     $('glSave').onclick = async function(){
