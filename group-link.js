@@ -47,7 +47,9 @@
     try{
       var res = await api('/admin/groups?order=' + encodeURIComponent(o.id)), mine = mineOf(o, res.groups);
       for(var k = 0; k < mine.length; k++){ var g = mine[k]; var cm = g.coverMode || 'client', cv = cm === 'client' ? (o.galleryCover && o.galleryCover.n ? o.galleryCover : null) : cm === 'own' ? g.cover || null : null, same = JSON.stringify(g.cover ? [g.cover.n, g.cover.fx, g.cover.fy] : null) === JSON.stringify(cv ? [cv.n, isFinite(parseFloat(cv.fx)) ? Math.round(cv.fx) : 50, isFinite(parseFloat(cv.fy)) ? Math.round(cv.fy) : 40] : null);
-        if(!!g.client !== !!o.groupPicksOn || !same) await api('/admin/group', Object.assign({}, g, { client:!!o.groupPicksOn, cover:cv })); }
+        // switching from "They choose" to "I choose": start the link with ALL photos (their picks may be none); narrow it down with Change
+        var toMe = !!g.client && !o.groupPicksOn;
+        if(!!g.client !== !!o.groupPicksOn || !same) await api('/admin/group', Object.assign({}, g, { client:!!o.groupPicksOn, cover:cv }, toMe ? { files:null } : {})); }
     }catch(x){ console.warn('group sync', x); }
   }
   /* one booking can hold several shoots, each in its own folder: only show the group links made from this folder
@@ -162,6 +164,7 @@
       var j = await (await fetch(W + '/list?g=' + encodeURIComponent(o.galleryFolder))).json();
       files = (j.files || []).filter(function(f){ return f.kind === 'image' || f.kind === 'video'; });
       picked = new Set(Array.isArray(g.files) ? g.files.filter(function(n){ return files.some(function(f){ return f.name === n; }); }) : files.map(function(f){ return f.name; }));
+      if(!picked.size && (g.client || !g.s)) files.forEach(function(f){ picked.add(f.name); });   // was "They choose" with nothing approved, or a new link: start with all ticked
       draw();
     }catch(x){ $('glPh').innerHTML = '<div style="grid-column:1/-1;color:#b3261e;font-size:13px;padding:10px">Could not list the folder: ' + e(x.message) + '</div>'; files = []; picked = new Set(); }
     $('glSave').onclick = async function(){
