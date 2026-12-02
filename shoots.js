@@ -34,7 +34,7 @@
   }
   /* the upload and group link windows work on "an order"; give them one that points at this shoot */
   function proxy(o, sh){
-    return Object.assign({}, o, { galleryFolder:sh.folder, product:sh.title, shootDate:sh.date, galleryExpiry:sh.expiry, galleryCover:null, groupPicksOn:!!sh.picks, deliverablesReady:!!sh.live, _shoot:sh.id,
+    return Object.assign({}, o, { galleryFolder:sh.folder, product:sh.title, shootDate:sh.date, galleryExpiry:sh.expiry, galleryCover:sh.cover && sh.cover.n ? sh.cover : null, groupPicksOn:!!sh.picks, deliverablesReady:!!sh.live, _shoot:sh.id,
       _onReady:function(){ sh.live = true; save(o); } });
   }
 
@@ -57,7 +57,7 @@
       '<div class="sh-m">' + (sh.expiry ? (gone ? '<b>Expired ' + nice(sh.expiry) + '</b>' : soon ? '<b>Expires ' + nice(sh.expiry) + ' (' + d + ' day' + (d === 1 ? '' : 's') + ')</b>' : 'Until ' + nice(sh.expiry)) : 'No expiry') +
       (+sh.amount > 0 ? ' · ' + R(sh.amount) + ' added to the total' : ' · Included') + (sh.picks ? ' · 👥 ' + e(String(o.customer || 'They').split(' ')[0]) + ' chooses the group photos' : '') + '</div></div>' +
       '<button type="button" class="sh-live' + (sh.live ? ' on' : '') + '" data-sh="live" title="' + (sh.live ? 'In their portal now. Tap to hide it.' : 'Hidden from their portal. Tap to show it.') + '">' + (sh.live ? '✓ In portal' : 'Hidden') + '</button></div>' +
-      '<div class="sh-acts"><button type="button" class="op-btn" data-sh="up">&#11014; Upload</button><button type="button" class="op-btn" data-sh="grp">&#128101; Group link</button>' +
+      '<div class="sh-acts"><button type="button" class="op-btn" data-sh="up">&#11014; Upload</button><button type="button" class="op-btn' + (sh.cover && sh.cover.n ? ' pri' : '') + '" data-sh="hdr" title="The header photo of this shoot\'s gallery (its own, separate from the first gallery)">&#128444; ' + (sh.cover && sh.cover.n ? 'Header set' : 'Header photo') + '</button><button type="button" class="op-btn" data-sh="grp">&#128101; Group link</button>' +
       (sh.live && !gone ? '<button type="button" class="op-btn" data-sh="wa">&#128172; Tell them</button>' : '') +
       '<button type="button" class="op-btn" data-sh="ed">Edit</button><button type="button" class="op-btn red" data-sh="rm">Remove</button></div></div>';
   }
@@ -129,6 +129,12 @@
       if(!sh) return;
       if(a === 'live'){ sh.live = !sh.live; if(sh.live) meta(sh); save(o); }
       else if(a === 'up'){ if(window.FOM_UPLOAD) FOM_UPLOAD.open(proxy(o, sh), function(){}); }
+      else if(a === 'hdr'){
+        if(!window.FOM_COVER) return alert('Reload the Database page and try again.');
+        var done = function(){ save(o); if(window.FOM_GROUP && FOM_GROUP.sync) FOM_GROUP.sync(proxy(o, sh)); };   // group links set to "same as this shoot" follow it
+        FOM_COVER.pick({ folder:sh.folder, title:'Gallery header for ' + (sh.title || 'this shoot'), current:sh.cover || null,
+          onSave:function(c){ sh.cover = c; done(); }, onClear:function(){ sh.cover = null; done(); } });
+      }
       else if(a === 'grp'){ if(window.FOM_GROUP) FOM_GROUP.open(proxy(o, sh)); }
       else if(a === 'wa') tell(o, sh);
       else if(a === 'ed') form(o, sh);

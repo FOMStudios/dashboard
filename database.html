@@ -1160,7 +1160,8 @@ function confirmDelete(o){
    uses the business header from the Website page (Client gallery header), then the built-in default. */
 let covO = null, covSel = null, covImgs = [], covCb = null;
 /* also used by the group link window to pick a header of its own: FOM_COVER.pick({ folder, title, current, onSave(cover) }) */
-window.FOM_COVER = { pick:function(x){ covCb = x.onSave; document.getElementById('covScrim').style.zIndex = 9500; showCover({ galleryFolder:x.folder, customer:x.title, galleryCover:x.current || null, _pick:true }, true); } };
+let covClr = null;
+window.FOM_COVER = { pick:function(x){ covCb = x.onSave; covClr = x.onClear || null; document.getElementById('covScrim').style.zIndex = 9500; showCover({ galleryFolder:x.folder, customer:x.title, galleryCover:x.current || null, _pick:true }, true); } };
 function showCover(o, keepCb){
   if(!o) return; if(!keepCb){ covCb = null; document.getElementById('covScrim').style.zIndex = ''; }
   covO = o; covImgs = []; covSel = o.galleryCover && o.galleryCover.n ? Object.assign({}, o.galleryCover) : null;
@@ -1207,8 +1208,9 @@ function drawCover(){
 function covButtons(ready){
   const o = covO, had = o && o.galleryCover && o.galleryCover.n;
   if(covCb){
-    document.getElementById('covActs').innerHTML = (ready && covSel ? '<button class="btn" type="button" id="covSave">Use this header</button>' : '') + '<button class="btn ghost" type="button" id="covClose">Cancel</button>';
+    document.getElementById('covActs').innerHTML = (ready && covSel ? '<button class="btn" type="button" id="covSave">Use this header</button>' : '') + (covClr && had ? '<button class="btn ghost" type="button" id="covClear">Use the business header</button>' : '') + '<button class="btn ghost" type="button" id="covClose">Cancel</button>';
     const sv = document.getElementById('covSave'); if(sv) sv.onclick = () => { const f = covCb; covClose(); f({ n:covSel.n, fx:covSel.fx, fy:covSel.fy }); };
+    const cl = document.getElementById('covClear'); if(cl) cl.onclick = () => { const f = covClr; covClose(); f(); };
     document.getElementById('covClose').onclick = covClose; return;
   }
   document.getElementById('covActs').innerHTML = (ready && covSel ? '<button class="btn" type="button" id="covSave">Save header</button>' : '') +
@@ -1218,7 +1220,7 @@ function covButtons(ready){
   const bk = document.getElementById('covBack'); if(bk) bk.onclick = () => { const cur = o.galleryCover; o.galleryCover = o.galleryCoverPrev; o.galleryCoverPrev = (cur && cur.n) ? cur : o.galleryCoverPrev; store.update(o.id); safeRender(); if(window.FOM_GROUP) FOM_GROUP.sync(o); covSel = Object.assign({}, o.galleryCover); drawCover(); document.getElementById('covSub').textContent = 'Header back for this client.'; };   // undo: swaps back, nothing to upload again
   document.getElementById('covClose').onclick = covClose;
 }
-function covClose(){ document.getElementById('covScrim').classList.remove('on'); covCb = null; document.getElementById('covScrim').style.zIndex = ''; }
+function covClose(){ document.getElementById('covScrim').classList.remove('on'); covCb = null; covClr = null; document.getElementById('covScrim').style.zIndex = ''; }
 document.getElementById('covScrim').onclick = e => { if(e.target.id === 'covScrim') covClose(); };
 
 /* ================= WHATSAPP MESSAGES ================= */
@@ -1293,7 +1295,7 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="group-link.js?v=8"></script>
 <script src="gallery-previews.js?v=1"></script>
 <script src="gallery-upload.js?v=5"></script>
-<script src="shoots.js?v=3"></script>
+<script src="shoots.js?v=4"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>
