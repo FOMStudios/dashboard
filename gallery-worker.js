@@ -932,12 +932,21 @@ function edgeResp(o, h) {
 }
 
 function gPublic(r) { return { cover: r.cover ? { fx: r.cover.fx, fy: r.cover.fy } : null, title: r.title, biz: r.biz, date: r.date || '', expires: r.expires, mode: r.mode, needPin: !!r.pin, ended: gEnded(r), soon: gSoon(r), salesUrl: r.mode === 'paid' ? (r.salesUrl || '') : '' }; }
-const gPicksKey = order => '_groups/picks/' + String(order).replace(/[^A-Za-z0-9_-]/g, '') + '.json';
+// one picks file per booking, plus one per extra shoot on that booking (Database, More shoots)
+const gPicksKey = (order, shoot) => '_groups/picks/' + String(order).replace(/[^A-Za-z0-9_-]/g, '') + (shoot ? '--' + String(shoot).replace(/[^a-z0-9]/g, '').slice(0, 20) : '') + '.json';
+/* is "They choose" on? For the main gallery: groupPicksOn on the booking. For an extra shoot: picks:true on that shoot in the booking's shoots list */
+function gPicksOn(d, shoot) {
+  if (!shoot) return !!(d.groupPicksOn && d.groupPicksOn.booleanValue);
+  const arr = (d.shoots && d.shoots.arrayValue && d.shoots.arrayValue.values) || [];
+  for (const v of arr) { const f = (v.mapValue && v.mapValue.fields) || {}; if (f.id && f.id.stringValue === shoot) return { on: !!(f.picks && f.picks.booleanValue), title: (f.title && f.title.stringValue) || '' }; }
+  return false;
+}
 /* the organiser's picks: GET ?order= (the client of that booking, or you), POST {order, picks} (the client, only when you switched it on) */
 async function gPicks(request, env, url, idx, ctx) {
   const post = request.method === 'POST';
   let b = {}; if (post) { try { b = await request.json(); } catch (e) {} }
   const order = String(post ? b.order : url.searchParams.get('order') || '').replace(/[^A-Za-z0-9_-]/g, '');
+  const shoot = String(post ? b.shoot || '' : url.searchParams.get('shoot') || '').replace(/[^a-z0-9]/g, '').slice(0, 20);
   if (!order) return json({ error: 'no booking' }, 400);
   const u = await verifyUser(request, env); if (!u) return json({ error: 'Please sign in to your portal again.' }, 401);
   // read the booking with their own sign-in: the Firestore rules only allow the client of this booking (or an admin)
@@ -945,16 +954,17 @@ async function gPicks(request, env, url, idx, ctx) {
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents/orders/${encodeURIComponent(order)}`, { headers: { Authorization: 'Bearer ' + u.token } });
   if (!r.ok) return json({ error: 'not allowed' }, 403);
   const d = (await r.json()).fields || {};
-  const saved = await R2J(env, gPicksKey(order), { picks: [] });
-  if (!post) return json({ ok: true, picks: saved.picks || [], at: saved.at || '', on: !!(d.groupPicksOn && d.groupPicksOn.booleanValue) });
-  if (!(d.groupPicksOn && d.groupPicksOn.booleanValue)) return json({ error: 'Choosing group photos is switched off for this booking.' }, 403);
+  const st = gPicksOn(d, shoot), isOn = shoot ? !!(st && st.on) : !!st;
+  const saved = await R2J(env, gPicksKey(order, shoot), { picks: [] });
+  if (!post) return json({ ok: true, picks: saved.picks || [], at: saved.at || '', on: isOn });
+  if (!isOn) return json({ error: 'Choosing group photos is switched off for this ' + (shoot ? 'shoot.' : 'booking.') }, 403);
   const picks = (Array.isArray(b.picks) ? b.picks : []).map(x => String(x).slice(0, 200)).filter(x => x && !x.includes('..')).slice(0, 3000);
   const name = (d.customer && d.customer.stringValue) || 'Your client', biz = (d.biz && d.biz.stringValue) === 'sba' ? 'sba' : 'fom';
-  await R2P(env, gPicksKey(order), { picks, at: new Date().toISOString(), by: u.pay.email || '' });
+  await R2P(env, gPicksKey(order, shoot), { picks, at: new Date().toISOString(), by: u.pay.email || '' });
   let n = 0;
-  for (const s of Object.keys(idx)) if (idx[s].order === order && idx[s].client) { idx[s].files = picks; n++; }
+  for (const s of Object.keys(idx)) if (idx[s].order === order && idx[s].client && (idx[s].shoot || '') === shoot) { idx[s].files = picks; n++; }
   if (n) await R2P(env, '_groups/index.json', idx);
-  const msg = { title: (biz === 'sba' ? 'Shot by A: ' : '') + 'Group photos approved 👥', body: String(name).split(' ')[0] + ' approved ' + picks.length + ' photo' + (picks.length === 1 ? '' : 's') + ' for the group' + (n ? '. The group link is updated.' : '. Make the group link on the Database page.'), url: 'database.html', tag: 'fom-gpicks-' + order };
+  const msg = { title: (biz === 'sba' ? 'Shot by A: ' : '') + 'Group photos approved 👥', body: String(name).split(' ')[0] + ' approved ' + picks.length + ' photo' + (picks.length === 1 ? '' : 's') + ' for the group' + (shoot && st.title ? ' (' + st.title + ')' : '') + (n ? '. The group link is updated.' : '. Make the group link on the Database page.'), url: 'database.html', tag: 'fom-gpicks-' + order + (shoot ? '-' + shoot : '') };
   if (ctx && ctx.waitUntil) ctx.waitUntil(pushAll(env, msg)); else await pushAll(env, msg);
   return json({ ok: true, picks: picks.length, links: n });
 }
@@ -970,7 +980,7 @@ async function handleGroup(path, request, env, url, ctx) {
         const pp = await R2J(env, '_groups/people/' + g.s + '.json', {});
         g.people = Object.values(pp).sort((a, b) => (b.last || '').localeCompare(a.last || '')).slice(0, 300);
       }
-      const pk = order ? await R2J(env, gPicksKey(order), null) : null;
+      const pk = order ? await R2J(env, gPicksKey(order, url.searchParams.get('shoot') || ''), null) : null;
       return json({ groups: list, picks: pk ? pk.picks || [] : null, picksAt: pk ? pk.at || '' : '' });
     }
     let b = {}; try { b = await request.json(); } catch (e) {}
@@ -990,9 +1000,9 @@ async function handleGroup(path, request, env, url, ctx) {
       files: Array.isArray(b.files) ? b.files.map(x => String(x).slice(0, 200)).slice(0, 3000) : null,
       mode: G_MODES.includes(b.mode) ? b.mode : 'free', pin: b.pin ? String(b.pin) : '', expires: b.expires,
       cover: b.cover && b.cover.n && !String(b.cover.n).includes('..') ? { n: String(b.cover.n).slice(0, 200), fx: gPct(b.cover.fx, 50), fy: gPct(b.cover.fy, 40) } : null,   // the client's gallery header (Database), so the group page looks the same
-      client: !!b.client, on: b.on !== false, salesUrl: /^https:\/\//.test(b.salesUrl || '') ? String(b.salesUrl).slice(0, 300) : (r.salesUrl || '')
+      client: !!b.client, on: b.on !== false, shoot: String(b.shoot || r.shoot || '').replace(/[^a-z0-9]/g, '').slice(0, 20), salesUrl: /^https:\/\//.test(b.salesUrl || '') ? String(b.salesUrl).slice(0, 300) : (r.salesUrl || '')
     });
-    if (r.client) { const pk = await R2J(env, gPicksKey(r.order), null); r.files = pk && Array.isArray(pk.picks) ? pk.picks : []; }
+    if (r.client) { const pk = await R2J(env, gPicksKey(r.order, r.shoot), null); r.files = pk && Array.isArray(pk.picks) ? pk.picks : []; }
     idx[r.s] = r; await R2P(env, '_groups/index.json', idx);
     return json({ ok: true, group: Object.assign({}, r, { seen: undefined, ended: gEnded(r), soon: gSoon(r) }) });
   }

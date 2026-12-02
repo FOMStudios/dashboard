@@ -34,7 +34,7 @@
   }
   /* the upload and group link windows work on "an order"; give them one that points at this shoot */
   function proxy(o, sh){
-    return Object.assign({}, o, { galleryFolder:sh.folder, product:sh.title, shootDate:sh.date, galleryExpiry:sh.expiry, galleryCover:null, groupPicksOn:false, deliverablesReady:!!sh.live, _shoot:sh.id,
+    return Object.assign({}, o, { galleryFolder:sh.folder, product:sh.title, shootDate:sh.date, galleryExpiry:sh.expiry, galleryCover:null, groupPicksOn:!!sh.picks, deliverablesReady:!!sh.live, _shoot:sh.id,
       _onReady:function(){ sh.live = true; save(o); } });
   }
 
@@ -55,7 +55,7 @@
     return '<div class="sh-row" data-shk="' + k + '"><div class="sh-top"><div><div class="sh-t">' + e(sh.title || 'Shoot') + '</div>' +
       '<div class="sh-m">' + (sh.date ? nice(sh.date) + ' · ' : '') + e(sh.folder) + '</div>' +
       '<div class="sh-m">' + (sh.expiry ? (gone ? '<b>Expired ' + nice(sh.expiry) + '</b>' : soon ? '<b>Expires ' + nice(sh.expiry) + ' (' + d + ' day' + (d === 1 ? '' : 's') + ')</b>' : 'Until ' + nice(sh.expiry)) : 'No expiry') +
-      (+sh.amount > 0 ? ' · ' + R(sh.amount) + ' added to the total' : ' · Included') + '</div></div>' +
+      (+sh.amount > 0 ? ' · ' + R(sh.amount) + ' added to the total' : ' · Included') + (sh.picks ? ' · 👥 ' + e(String(o.customer || 'They').split(' ')[0]) + ' chooses the group photos' : '') + '</div></div>' +
       '<button type="button" class="sh-live' + (sh.live ? ' on' : '') + '" data-sh="live" title="' + (sh.live ? 'In their portal now. Tap to hide it.' : 'Hidden from their portal. Tap to show it.') + '">' + (sh.live ? '✓ In portal' : 'Hidden') + '</button></div>' +
       '<div class="sh-acts"><button type="button" class="op-btn" data-sh="up">&#11014; Upload</button><button type="button" class="op-btn" data-sh="grp">&#128101; Group link</button>' +
       (sh.live && !gone ? '<button type="button" class="op-btn" data-sh="wa">&#128172; Tell them</button>' : '') +
@@ -72,7 +72,7 @@
   function form(o, sh){
     css();
     var isNew = !sh, d = sh ? sh.date : today();
-    var v = sh || { title:'', date:d, expiry:plus(d > today() ? d : today(), 30), amount:0 };
+    var v = sh || { title:'', date:d, expiry:plus(d > today() ? d : today(), 30), amount:0, picks:!!o.groupPicksOn };
     var ov = document.createElement('div'); ov.className = 'lg-ov';
     ov.innerHTML = '<div class="lg-box" role="dialog" style="max-width:480px"><h3>' + (isNew ? '+ Add a shoot' : 'Edit shoot') + '</h3>' +
       '<p class="lg-sub">' + e(o.customer || 'This client') + ' sees it in their portal as its own gallery.</p>' +
@@ -80,6 +80,7 @@
       '<div class="sh-two"><div class="sh-f"><label for="shD">Shoot date</label><input id="shD" type="date" value="' + e(v.date) + '"></div>' +
       '<div class="sh-f"><label for="shE">Gallery expiry</label><input id="shE" type="date" value="' + e(v.expiry) + '"><div class="sh-hint">30 days from the shoot by default</div></div></div>' +
       '<div class="sh-f"><label for="shA">Extra charge (R)</label><input id="shA" type="number" min="0" step="50" inputmode="numeric" value="' + (+v.amount || 0) + '"><div class="sh-hint">0 if it is part of their package. More than 0 adds it to the booking total, so Outstanding goes up.</div></div>' +
+      '<div class="sh-f"><label for="shP">Group photos</label><select id="shP" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--bg);color:var(--ink)"><option value="0">I choose them</option><option value="1"' + (v.picks ? ' selected' : '') + '>They choose (in this shoot\'s gallery in their portal)</option></select><div class="sh-hint">With They choose, the group link for this shoot shows only the photos they tick, like the first shoot.</div></div>' +
       '<div class="sh-f"><label for="shF">Gallery folder</label><input id="shF" value="' + e(sh ? sh.folder : folderFor(o, d)) + '"' + (sh ? ' readonly title="Fixed once the shoot exists, so the photos stay linked"' : '') + '><div class="sh-hint">Sits next to the main gallery, never inside it.</div></div>' +
       '<div class="lg-err" id="shErr"></div><div class="lg-acts"><button type="button" id="shX">Cancel</button><button type="button" class="lg-go" id="shOk">' + (isNew ? 'Add shoot' : 'Save') + '</button></div></div>';
     document.body.appendChild(ov);
@@ -100,9 +101,10 @@
       if(f === o.galleryFolder || list(o).some(function(x){ return x !== sh && x.folder === f; })){ $('shErr').textContent = 'That folder is already used by this client. Pick another.'; return; }
       if([o.galleryFolder].concat(list(o).filter(function(x){ return x !== sh; }).map(function(x){ return x.folder; })).some(function(g){ return g && (f.indexOf(g) === 0 || g.indexOf(f) === 0); })){ $('shErr').textContent = 'That folder is inside another gallery of this client (or holds one), so photos would show in both. Use one next to it, like ' + folderFor(o, date); return; }
       if(!Array.isArray(o.shoots)) o.shoots = [];
-      var old = sh ? +sh.amount || 0 : 0;
-      if(sh){ sh.title = title; sh.date = date; sh.expiry = $('shE').value; sh.amount = amt; }
-      else { sh = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title:title, date:date, folder:f, expiry:$('shE').value, live:false, amount:amt, added:today() }; o.shoots.push(sh); }
+      var old = sh ? +sh.amount || 0 : 0, picks = $('shP').value === '1', pchg = sh && !!sh.picks !== picks;
+      if(sh){ sh.title = title; sh.date = date; sh.expiry = $('shE').value; sh.amount = amt; sh.picks = picks; }
+      else { sh = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title:title, date:date, folder:f, expiry:$('shE').value, live:false, amount:amt, added:today(), picks:picks }; o.shoots.push(sh); }
+      if(pchg && window.FOM_GROUP && FOM_GROUP.sync) FOM_GROUP.sync(proxy(o, sh));   // existing group links for this shoot follow the new setting
       if(amt !== old) o.total = Math.max(0, (+o.total || 0) + amt - old);
       meta(sh); save(o); close();
       if(isNew && window.FOM_UPLOAD && confirm('Shoot added. Upload its photos now?')) FOM_UPLOAD.open(proxy(o, sh), function(){});

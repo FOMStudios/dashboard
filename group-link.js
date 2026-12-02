@@ -58,7 +58,7 @@
     css();
     if(!o.galleryFolder){ alert('Set the client\'s Gallery folder first, then make the group link.'); return; }
     var groups = [];
-    try{ var res = await api('/admin/groups?order=' + encodeURIComponent(o.id)); groups = mineOf(o, res.groups); PICKS[o.id] = { list:res.picks, at:res.picksAt }; }catch(x){ alert('Could not reach the gallery Worker: ' + x.message); return; }
+    try{ var res = await api('/admin/groups?order=' + encodeURIComponent(o.id) + (o._shoot ? '&shoot=' + encodeURIComponent(o._shoot) : '')); groups = mineOf(o, res.groups); PICKS[o.id + (o._shoot || '')] = { list:res.picks, at:res.picksAt }; }catch(x){ alert('Could not reach the gallery Worker: ' + x.message); return; }
     if(groups.length) return show(o, groups[groups.length - 1]); else edit(o, null);
   }
 
@@ -113,8 +113,8 @@
       '<div class="gl-f"><label>Link ends on</label><input id="glE" type="date" value="' + e(g.expires) + '"><div class="gl-chips"><button type="button" data-d="7">7 days</button><button type="button" data-d="14">14 days</button><button type="button" data-d="30">30 days</button></div></div>' +
       '<div class="gl-f"><label>What guests can do</label><div class="gl-mode" id="glM">' + MODES.map(function(m){ var dis = m[0] === 'paid' && sba(); return '<label class="' + (g.mode === m[0] ? 'on' : '') + (dis ? ' dis' : '') + '"><input type="radio" name="glm" value="' + m[0] + '"' + (g.mode === m[0] ? ' checked' : '') + (dis ? ' disabled' : '') + '><span><b>' + m[1] + '</b><small>' + m[2] + (dis ? ' (FOM only for now)' : '') + '</small></span></label>'; }).join('') + '</div></div>' +
       '<div class="gl-f"><label>PIN</label><div class="gl-pin"><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;cursor:pointer"><input type="checkbox" id="glPo" style="width:18px;height:18px"' + (pinOn ? ' checked' : '') + '> Ask for a 4-digit PIN</label><input id="glP" inputmode="numeric" maxlength="4" value="' + e(pinVal) + '"' + (pinOn ? '' : ' disabled') + '></div><small style="color:var(--ink-soft);font-size:12px">Off: anyone with the link can open it.</small></div>' +
-      (o.groupPicksOn ? '<div class="gl-f"><label>Photos the group sees</label><div class="gl-warn" style="background:var(--bg);color:var(--ink)">&#128101; <b>' + e(first(o)) + ' chooses them</b> in her portal gallery (Group photos is set to "They choose" on this client). ' +
-        ((PICKS[o.id] && PICKS[o.id].list && PICKS[o.id].list.length) ? 'She has approved <b>' + PICKS[o.id].list.length + '</b> so far.' : 'Nothing approved yet: guests see "Photos coming soon" until she does.') + ' To pick them yourself instead, set Group photos back to "I choose them".</div></div>'
+      (o.groupPicksOn ? '<div class="gl-f"><label>Photos the group sees</label><div class="gl-warn" style="background:var(--bg);color:var(--ink)">&#128101; <b>' + e(first(o)) + ' chooses them</b> in ' + (o._shoot ? 'this shoot\'s gallery in her portal (Group photos is set to "They choose" on this shoot). ' : 'her portal gallery (Group photos is set to "They choose" on this client). ') +
+        ((PICKS[o.id + (o._shoot || '')] && PICKS[o.id + (o._shoot || '')].list && PICKS[o.id + (o._shoot || '')].list.length) ? 'She has approved <b>' + PICKS[o.id + (o._shoot || '')].list.length + '</b> so far.' : 'Nothing approved yet: guests see "Photos coming soon" until she does.') + (o._shoot ? ' To pick them yourself instead, Edit the shoot and set Group photos to "I choose them".' : ' To pick them yourself instead, set Group photos back to "I choose them".') + '</div></div>'
       : '<div class="gl-f"><label>Photos the group sees <span id="glN"></span></label><div class="gl-chips" style="margin:0 0 8px"><button type="button" id="glAll">Select all</button><button type="button" id="glNone">Select none</button></div><div class="gl-ph" id="glPh"><div style="grid-column:1/-1;color:var(--ink-soft);font-size:13px;padding:10px">Loading the photos...</div></div></div>') +
       '<div class="lg-err" id="glErr"></div><div class="lg-acts"><button type="button" data-glx>Cancel</button><button type="button" class="lg-go" id="glSave">' + (g.s ? 'Save changes' : 'Make the link') + '</button></div>');
     var $ = function(id){ return ov.querySelector('#' + id); };
@@ -144,7 +144,7 @@
       var all = !CL && picked.size === files.length;
       this.disabled = true; this.textContent = 'Saving...';
       try{
-        var r = await api('/admin/group', Object.assign({}, g, { biz:sba() ? 'sba' : 'fom', order:o.id, name:o.customer || '', folder:o.galleryFolder, cover:o.galleryCover && o.galleryCover.n ? o.galleryCover : null, title:$('glT').value.trim() || 'Event photos', date:o.shootDate || g.date || '', expires:$('glE').value, mode:mode, pin:usePin ? p : '', client:CL, files:CL ? [] : all ? null : files.filter(function(f){ return picked.has(f.name); }).map(function(f){ return f.name; }), on:true, salesUrl:mode === 'paid' ? (g.salesUrl || '') : '' }));
+        var r = await api('/admin/group', Object.assign({}, g, { biz:sba() ? 'sba' : 'fom', order:o.id, name:o.customer || '', folder:o.galleryFolder, cover:o.galleryCover && o.galleryCover.n ? o.galleryCover : null, title:$('glT').value.trim() || 'Event photos', date:o.shootDate || g.date || '', expires:$('glE').value, mode:mode, pin:usePin ? p : '', client:CL, shoot:o._shoot || '', files:CL ? [] : all ? null : files.filter(function(f){ return picked.has(f.name); }).map(function(f){ return f.name; }), on:true, salesUrl:mode === 'paid' ? (g.salesUrl || '') : '' }));
         ov.remove(); show(o, r.group);
       }catch(x){ er.textContent = x.message; this.disabled = false; this.textContent = g.s ? 'Save changes' : 'Make the link'; }
     };
