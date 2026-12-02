@@ -78,6 +78,14 @@
       }).join('') + '</div>' : '') +
       (older ? '<div style="font-size:12px;color:var(--ink-soft);margin-top:6px">' + older + ' files were saved before names were asked (24 Nov 2026).</div>' : '') + '</details>';
   }
+  /* which header guests see, with a button straight to changing it */
+  function hdrRow(o, g){
+    var cm = g.coverMode || 'client', cv = g.cover && g.cover.n ? g.cover : null;
+    var txt = cm === 'own' ? 'Its own photo (only this link)' : cm === 'default' ? 'Business header' : (o._shoot ? 'Same as this shoot\'s gallery' : 'Same as ' + e(first(o)) + '\'s gallery');
+    return '<div class="gl-hv" style="margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px">' +
+      (cv ? '<span class="gl-hth" style="background-image:url(\'' + e(W + '/file?g=' + encodeURIComponent(g.folder || o.galleryFolder) + '&n=' + encodeURIComponent(cv.n)) + '\');background-position:' + (+cv.fx || 50) + '% ' + (+cv.fy || 40) + '%"></span>' : '<span class="gl-hth" style="display:grid;place-items:center;color:#fff;font-size:18px">🖼</span>') +
+      '<div style="flex:1;min-width:0"><b style="font-size:13px">Header</b><small style="display:block">' + txt + '</small></div><button type="button" class="op-btn" id="glHdr">Change header</button></div>';
+  }
   function show(o, g){
     var url = link(g), msg = 'Hi everyone! 📸 The photos from ' + g.title + ' are ready.\n\n' + url + (g.pin ? '\nPIN: ' + g.pin : '') + '\n\nThey are up until ' + nice(g.expires) + (g.mode === 'free' ? ', so download your favourites before then.' : '.') + (g.mode === 'paid' ? ' Tap the ones you love to get the full-quality download or a print.' : '') + '\n\nTag ' + (g.biz === 'sba' ? '@shotbya_photography' : '@fom_studios_') + ' when you post them 🙌';
     var mode = MODES.filter(function(m){ return m[0] === g.mode; })[0] || MODES[0];
@@ -87,6 +95,7 @@
       who(g) +
       (g.client && g.soon ? '<div class="gl-warn">' + e(first(o)) + ' has not approved any photos yet, so guests see "Photos coming soon". She ticks them in her portal gallery (👥 Choose what the group sees). It goes live the moment she taps Done, and your phone buzzes.</div>' : '') +
       '<div class="gl-link">' + (qr(url) ? '<img src="' + qr(url) + '" alt="QR code">' : '') + '<div><b>' + e(url) + '</b><div style="font-size:13px;color:var(--ink-soft);margin-top:4px">' + e(mode[1]) + (g.pin ? ' · PIN <b style="color:var(--ink)">' + e(g.pin) + '</b>' : ' · No PIN, anyone with the link') + '</div></div></div>' +
+      hdrRow(o, g) +
       (late ? '<div class="gl-warn">Heads up: the client\'s gallery folder is deleted 7 days after their own expiry (' + nice(o.galleryExpiry) + '), before this link ends. Push their expiry out, or end the group link sooner.</div>' : '') +
       (g.mode === 'paid' && !g.salesUrl ? '<div class="gl-warn">Last step: build the sale page from these photos. Guests see "Photos coming soon" until then.<div style="margin-top:8px"><a class="op-btn pri" target="_blank" rel="noopener" href="sales.html?group=' + e(g.s) + '">🛒 Build the Photo Sales page</a></div></div>' : '') +
       (g.mode === 'paid' && g.salesUrl ? '<div style="font-size:13px;color:var(--ink-soft)">Opens the sale page: <a href="' + e(g.salesUrl) + '&preview=1" target="_blank" rel="noopener">' + e(g.salesUrl.replace('https://www.', '')) + '</a>. Photo Sales must be live on your website (Photo Sales page).</div>' : '') +
@@ -97,6 +106,7 @@
     ov.querySelector('#glWa').onclick = function(){ this.href = 'https://wa.me/?text=' + encodeURIComponent(m.value); };
     var cb = ov.querySelector('#glCopy'); cb.onclick = function(){ navigator.clipboard.writeText(m.value).then(function(){ cb.textContent = 'Copied ✓'; }, function(){ prompt('Copy this:', m.value); }); };
     ov.querySelector('#glEdit').onclick = function(){ ov.remove(); edit(o, g); };
+    ov.querySelector('#glHdr').onclick = function(){ ov.remove(); edit(o, g); };
     ov.querySelector('#glOff').onclick = async function(){ try{ var j = await api('/admin/group', Object.assign({}, g, { on:!g.on })); ov.remove(); show(o, j.group); }catch(x){ alert(x.message); } };
     ov.querySelector('#glNew').onclick = async function(){
       if(!confirm('Make a new link? The old link stops working straight away, so anyone you sent it to needs the new one.')) return;
