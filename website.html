@@ -537,6 +537,12 @@ nav.pill .nav-links a:hover,nav.pill .nav-links a.active{color:var(--accent);}
         <div id="svList"></div>
     </section>
 
+    <section class="ws-card" id="sbaPriceCard" style="display:none;">
+        <h2>Prices page</h2>
+        <p class="ws-help">Her prices at <a href="https://www.fomstudios.co.za/shotbya/prices.html" target="_blank" rel="noopener">fomstudios.co.za/shotbya/prices.html</a>. Each package can have a few options (30 minutes, 1 hour, 2 hours). Book this sends the client to WhatsApp with the package filled in. Press Publish to put changes live. The calculator keeps its own prices (Calculator, Data).</p>
+        <div id="wpBox"></div>
+    </section>
+
     <section class="ws-card">
         <h2>Location and hours</h2>
         <p class="ws-help">Shown in the footer on every page and on the contact page.</p>
@@ -561,6 +567,7 @@ nav.pill .nav-links a:hover,nav.pill .nav-links a.active{color:var(--accent);}
 <div class="toast" id="toast"></div>
 
 <script src="firebase-config.js"></script>
+<script src="website-prices.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 let toastT;
@@ -817,7 +824,7 @@ function readForm(){
   if(!SBA) d.bookingForm=readBF();
   d.briefForm=readBR();
   d.studios=readST();
-  if(SBA){ const t={}; Object.keys(TX).forEach(k=>{ const v=$(TX[k]).value.trim(); if(v) t[k]=v; }); d.text=t; d.services=readSvc(); }
+  if(SBA){ const t={}; Object.keys(TX).forEach(k=>{ const v=$(TX[k]).value.trim(); if(v) t[k]=v; }); d.text=t; d.services=readSvc(); if(window.FOM_WSPRICES) d.prices=FOM_WSPRICES.read(); }
   return d;
 }
 /* ---- blocked dates ---- */
@@ -851,7 +858,7 @@ function readSaved(d){
   if(!SBA) o.bookingForm=normBF(d&&d.bookingForm);
   o.briefForm=normBR(d&&d.briefForm);
   o.studios=normST(d&&d.studios);
-  if(SBA){ o.text=normText(d&&d.text); o.services=normSvc(d&&d.services); }
+  if(SBA){ o.text=normText(d&&d.text); o.services=normSvc(d&&d.services); if(window.FOM_WSPRICES) o.prices=FOM_WSPRICES.norm(d&&d.prices); }
   return o;
 }
 function fillForm(d){
@@ -864,7 +871,7 @@ function fillForm(d){
   if(!SBA) drawBF(d.bookingForm);
   drawBR(d.briefForm);
   drawST(d.studios);
-  if(SBA){ const t=d.text||{}; Object.keys(TX).forEach(k=>{ $(TX[k]).value=t[k]||''; }); drawSvc(d.services); }
+  if(SBA){ const t=d.text||{}; Object.keys(TX).forEach(k=>{ $(TX[k]).value=t[k]||''; }); drawSvc(d.services); if(window.FOM_WSPRICES) FOM_WSPRICES.draw(d.prices); }
   preview();
 }
 function preview(){
@@ -1018,7 +1025,7 @@ if(window.FOM_BIZ && FOM_BIZ.isSba){
   if(hp) hp.innerHTML = 'Change Shot by A\'s contact details, socials, page text, services and banner here. Press <b>Publish</b> and fomstudios.co.za/shotbya updates within seconds. Her photos come from the Photos page, and featured reviews from the Reviews page.';
   var lv = document.querySelector('.ws-bar a[href*="fomstudios"]'); if(lv) lv.href = 'https://www.fomstudios.co.za/shotbya/';
   var sh = document.getElementById('fIg'); sh = sh && sh.closest('.ws-card') && sh.closest('.ws-card').querySelector('.ws-help'); if(sh) sh.textContent = 'Instagram updates every Instagram link on her site. Facebook and TikTok show in her footer once filled in.';
-  ['sbaTextCard','sbaSvcCard'].forEach(function(id){ var c = document.getElementById(id); if(c) c.style.display = ''; });
+  ['sbaTextCard','sbaSvcCard','sbaPriceCard'].forEach(function(id){ var c = document.getElementById(id); if(c) c.style.display = ''; });
   var bfc = document.getElementById('bfCard'); if(bfc) bfc.style.display = 'none';   // Shot by A keeps her own contact form
   ['fWac','fYt'].forEach(function(id){ var f = document.getElementById(id); if(f && f.closest('.ws-f')) f.closest('.ws-f').style.display = 'none'; });
   var ph = { fPhone:'084 445 6657', fEmail:'amarah.rangraze@gmail.com', fIg:'@shotbya_photography or full link', bLink:'contact.html or https://...' };

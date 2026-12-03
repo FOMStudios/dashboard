@@ -1391,6 +1391,7 @@ function applySettings(s){
         items, contents:String(p.contents||'').slice(0,800) };
     });
   }
+  if(s.sbaPriceList) C.sbaPriceList = String(s.sbaPriceList).slice(0, 20);   // Shot by A price list loaded (sba-calc.js)
   if(Array.isArray(s.advisorIgnore)) C.advisorIgnore = s.advisorIgnore.map(String).slice(0,200);
   if(s.invoice && typeof s.invoice === 'object'){
     const iv = s.invoice, tx = (v,m) => String(v==null?'':v).slice(0,m);
@@ -1481,7 +1482,7 @@ function calcCloudLoad(db){            // called once you are logged in
     resetConfig(); applySettings(s);
     try{ localStorage.setItem(LS_KEY, j); }catch(e){}
     buildTypeOptions(); buildExtraOptions(); render(); renderInvoiceExtras();
-  }).catch(e => console.warn('calculator settings:', e)).finally(() => { setTimeout(() => { if(window.FOM_INVSAVE) FOM_INVSAVE.boot(db); }, 300); });
+  }).catch(e => console.warn('calculator settings:', e)).finally(() => { setTimeout(() => { if(window.FOM_INVSAVE) FOM_INVSAVE.boot(db); if(window.FOM_SBACALC) FOM_SBACALC.check(db); }, 300); });
   FOM_BIZ.getSettings(db, 'contract').then(snap => {
     if(!snap.exists || !snap.data().json) return;
     try{ const s = JSON.parse(snap.data().json); applyBiz(s); localStorage.setItem('fom.contract.v1', snap.data().json); }catch(e){}
@@ -2017,6 +2018,7 @@ function closePreview(){
 </script>
 <script src="client-pick.js?v=1"></script>
 <script src="invoice-save.js?v=1"></script>
+<script src="sba-calc.js?v=1"></script>
 <script src="activity.js?v=3"></script>
 <script src="app.js?v=12"></script>
 </body>
