@@ -13,8 +13,13 @@ service cloud.firestore {
     function myEmail() { return signedIn() && request.auth.token.email != null ? request.auth.token.email : ''; }
     // the signed-in client is the one on this booking (same email match as the orders rule)
     function isOrderClient(orderId) {
-      return signedIn() && get(/databases/$(database)/documents/orders/$(orderId)).data.get('clientEmail', '') == myEmail();
+      return signedIn() && (get(/databases/$(database)/documents/orders/$(orderId)).data.get('clientEmail', '') == myEmail()
+                            || myEmail() in get(/databases/$(database)/documents/orders/$(orderId)).data.get('peopleEmails', []));
     }
+    // more people on one booking (Database, People on this booking): their own hearts and signature live in fields named
+    // after their email, e.g. fav_jane_gmail_com and sign_jane_gmail_com (same key as the portal and gallery make)
+    function myKey() { return myEmail().lower().replace('[^a-z0-9]', '_'); }
+    function isPerson() { return signedIn() && myEmail() != '' && myEmail() in resource.data.get('peopleEmails', []); }
 
     // ---- admins: you can only read your own admin doc (the Worker upload check relies on this).
     //      Add or remove admins in the Firebase Console, never from the app.
@@ -27,7 +32,8 @@ service cloud.firestore {
     //      anyone with the sign link can sign ONCE, changing only the signature fields.
     match /orders/{orderId} {
       allow read: if isAdmin()
-                  || (signedIn() && resource.data.clientEmail == myEmail());
+                  || (signedIn() && resource.data.clientEmail == myEmail())
+                  || isPerson();
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
                     // the signed-in client saves their gallery favourites (a list of file names) on their own booking
@@ -37,6 +43,27 @@ service cloud.firestore {
                          && request.resource.data.favourites is list
                          && request.resource.data.favourites.size() <= 1000
                          && request.resource.data.favouritesAt == request.time
+                       )
+                    // another person on the booking saves their own hearts
+                    || (
+                         isPerson()
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fav_' + myKey(), 'favouritesAt'])
+                         && request.resource.data['fav_' + myKey()] is list
+                         && request.resource.data['fav_' + myKey()].size() <= 1000
+                         && request.resource.data.favouritesAt == request.time
+                       )
+                    // another person on the booking signs the contract once (their own signature only)
+                    || (
+                         isPerson()
+                         && resource.data.get('sign_' + myKey(), null) == null
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sign_' + myKey()])
+                         && request.resource.data['sign_' + myKey()].keys().hasOnly(['name', 'data', 'at'])
+                         && request.resource.data['sign_' + myKey()].name is string
+                         && request.resource.data['sign_' + myKey()].name.size() > 0
+                         && request.resource.data['sign_' + myKey()].name.size() < 120
+                         && request.resource.data['sign_' + myKey()].data is string
+                         && request.resource.data['sign_' + myKey()].data.size() < 200000
+                         && request.resource.data['sign_' + myKey()].at == request.time
                        )
                     || (
                          resource.data.get('contractSigned', false) != true

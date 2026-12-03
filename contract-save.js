@@ -10,12 +10,16 @@
   function fill(f){ Object.keys(MAP).forEach(function(k){ var el = g(MAP[k]); if(el && f[k] != null && f[k] !== '') el.value = f[k]; }); refreshPreview(); }
   async function saveTo(o){
     if(!DB) return toast('Log in first.');
+    window.CT_SIGNERS = signersOf(o);
     var f = fields();
     if(!f.client){ g('cClient').value = o.customer || ''; f = fields(); }
+    f.signers = window.CT_SIGNERS;   // more people on the booking who sign too (Database, People on this booking): a signature place each
     var up = { contract:{ fields:f, html:buildContract(f), savedAt:(o.contract && o.contract.savedAt) || new Date().toISOString(), updatedAt:new Date().toISOString() } };
-    if(o.contractSigned){
-      if(!confirm((o.customer || 'This client') + ' already signed the contract.\n\nSaving the changed contract asks them to sign again in their portal (the old signature is removed). Continue?')) return;
+    var sk = Object.keys(o).filter(function(k){ return /^sign_/.test(k) && o[k]; });   // signatures of the other people on the booking
+    if(o.contractSigned || sk.length){
+      if(!confirm('This contract was already signed' + (sk.length ? ' (by ' + (sk.length + (o.contractSigned ? 1 : 0)) + ' people)' : '') + '.\n\nSaving the changed contract asks everyone to sign again in their portal (the old signatures are removed). Continue?')) return;
       Object.assign(up, { contractSigned:false, signatureData:null, signedName:'', signedAt:null });
+      sk.forEach(function(k){ up[k] = null; });
     }
     // fill the booking's empty basics from the contract
     if(!o.shootDate && f.date) up.shootDate = f.date;
@@ -29,6 +33,7 @@
       toast('Contract saved to ' + (o.customer || 'the client') + '. They can read and sign it in their portal.');
     }catch(err){ alert('Could not save: ' + err.message); }
   }
+  function signersOf(o){ return (Array.isArray(o.people) ? o.people : []).filter(function(p){ return p.email && (!p.see || p.see.sign !== false); }).map(function(p){ return p.name || p.email; }); }
   function paint(){
     var b = g('ctSaveBtn'), n = g('ctSaveNote'); if(!b) return;
     if(CUR){ b.textContent = '💾 Update contract for ' + (CUR.customer || 'client'); n.style.display = 'block';
@@ -46,7 +51,7 @@
     DB = db; if(!want) return;
     try{
       var d = await db.collection('orders').doc(want).get(); want = ''; if(!d.exists) return toast('That client is not on the Database any more.');
-      var o = Object.assign({ id:d.id }, d.data()); CUR = o;
+      var o = Object.assign({ id:d.id }, d.data()); CUR = o; window.CT_SIGNERS = signersOf(o);
       if(o.contract && o.contract.fields){ fill(o.contract.fields); toast('Contract for ' + (o.customer || 'the client') + ' opened. Change it, then Update.'); }
       else { fill({ client:o.customer, date:o.shootDate, time:o.shootTime, package:o.product, total:+o.total || '' }); toast('New contract for ' + (o.customer || 'the client') + ', filled in from their booking.'); }
       paint();

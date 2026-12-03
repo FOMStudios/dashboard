@@ -589,7 +589,7 @@ function render(){
       <td class="c-amt hide-md">${R0(o.paid)}</td>
       <td class="c-owe${out<=0?' zero':''}" data-out="${i}">${out<=0&&(+o.total||0)>0?'Paid':R0(out)}</td>
       <td class="c-sm hide-sm">${o.contractSigned?'<span class="chip-ok">✓ Signed</span>':`<button type="button" class="sign-mini" data-signlink="${i}" title="Copy the signing link to send the client">Copy link</button>`}</td>
-      <td class="c-sm hide-md">${o.deliverablesReady?'<span class="chip-ok">✓ Live</span>':'<span class="chip-no">Not yet</span>'}${(o.favourites&&o.favourites.length)?`<br><button class="fav-btn" style="margin-top:4px" type="button" data-favs="${i}" title="See the photos the client loved">&#9829; ${o.favourites.length}</button>`:''}</td>
+      <td class="c-sm hide-md">${o.deliverablesReady?'<span class="chip-ok">✓ Live</span>':'<span class="chip-no">Not yet</span>'}${favN(o)?`<br><button class="fav-btn" style="margin-top:4px" type="button" data-favs="${i}" title="See the photos the client loved">&#9829; ${favN(o)}</button>`:''}</td>
       <td class="c-meet hide-sm">${meetCell(o,i)}</td>
       <td class="c-go hide-sm" aria-hidden="true">&#8250;</td>
       <td class="rm-col hide-sm"><button class="rm" data-rm="${i}" title="Delete">✕</button></td>`;
@@ -669,6 +669,7 @@ function renderPanel(fresh){
       <div class="op-f w"><label for="op_payment">Payment method</label><select id="op_payment" data-i="${i}" data-f="payment">${PAYMENTS.map(pm=>`<option ${pm===o.payment?'selected':''}>${pm}</option>`).join('')}</select></div>
     </div><div class="op-money"><span class="op-line">Still owing</span><b class="${out<=0?'zero':''}" data-out="${i}">${out<=0&&(+o.total||0)>0?'Paid in full':RZA(out)}</b></div></section>
 
+    ${window.FOM_PEOPLE?FOM_PEOPLE.html(o,i):''}
     <section class="op-sec"><h3>Contract and invoice</h3>
       ${signed}
       ${window.FOM_DOCS?FOM_DOCS.html(o,i):''}
@@ -689,7 +690,7 @@ function renderPanel(fresh){
       ${F('galleryTitle','Gallery name (client sees)','maxlength="60" placeholder="e.g. Car meet, 20 Nov" autocomplete="off"','Shown on their gallery card in the portal and as the heading inside the gallery. Empty: "Your gallery is ready".',true)}
       <div class="op-f w"><label for="op_portalMessage">Message in their portal</label><textarea id="op_portalMessage" data-i="${i}" data-f="portalMessage" placeholder="Shown at the top of their portal">${esc(o.portalMessage||'')}</textarea></div>
       ${F('deliverablesUrl','Backup download link (optional)','placeholder="Usually leave empty" autocomplete="off"','Only shows inside the gallery’s Download all box, for when downloading everything fails. The gallery itself does not need it.',true)}
-    </div>${(o.favourites&&o.favourites.length)?`<div class="op-acts"><button class="fav-btn" type="button" data-favs="${i}">&#9829; ${o.favourites.length} favourite${o.favourites.length===1?'':'s'}</button></div>`:''}</section>
+    </div>${favN(o)?`<div class="op-acts"><button class="fav-btn" type="button" data-favs="${i}">&#9829; ${favN(o)} favourite${favN(o)===1?'':'s'}</button></div>`:''}</section>
     ${window.FOM_SHOOTS?FOM_SHOOTS.html(o,i):''}
 
     <section class="op-sec"><h3>Meetings</h3>
@@ -701,6 +702,7 @@ function renderPanel(fresh){
   if(window.FOM_PREV && o.galleryFolder) FOM_PREV.mount(body.querySelector('.pv-line'), o.galleryFolder);
   if(window.FOM_SHOOTS) FOM_SHOOTS.mount(body, o, i);
   if(window.FOM_DOCS) FOM_DOCS.mount(body, o, i);
+  if(window.FOM_PEOPLE) FOM_PEOPLE.mount(body, o, i);
   if(fresh) body.scrollTop=0;
 }
 
@@ -1122,11 +1124,17 @@ if(!configured){
 </div></div>
 <script>
 /* the photos a client hearted in their gallery (saved on the order as favourites) */
+/* hearts from the main client and every other person on the booking */
+function favN(o){ return (o.favourites || []).length + (Array.isArray(o.people) ? o.people : []).reduce((a, p) => { const v = o['fav_' + String(p.email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_')]; return a + (Array.isArray(v) ? v.length : 0); }, 0); }
 function showFavs(o){
   if(!o) return;
   // hearts from extra shoots come in as "<shoot id>::<file>": show each photo from its own shoot folder
   const SH = {}; (o.shoots || []).forEach(sh => { SH[sh.id] = sh; });
-  const items = (o.favourites || []).map(n => { const k = String(n).indexOf('::'); if(k < 0) return { f:o.galleryFolder || '', n:n, t:'' }; const sh = SH[String(n).slice(0, k)] || {}; return { f:sh.folder || '', n:String(n).slice(k + 2), t:sh.title || 'Removed shoot' }; });
+  const one = who => n => { const k = String(n).indexOf('::'); if(k < 0) return { f:o.galleryFolder || '', n:n, t:who }; const sh = SH[String(n).slice(0, k)] || {}; return { f:sh.folder || '', n:String(n).slice(k + 2), t:[who, sh.title || 'Removed shoot'].filter(Boolean).join(', ') }; };
+  // the main client's hearts, then each other person's (People on this booking), labelled with their name
+  const ppl = Array.isArray(o.people) ? o.people : [], fk = m => 'fav_' + String(m || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+  const items = (o.favourites || []).map(one(ppl.length ? String(o.customer || 'Client').split(' ')[0] : ''))
+    .concat(...ppl.map(p => (Array.isArray(o[fk(p.email)]) ? o[fk(p.email)] : []).map(one(String(p.name || p.email).split(' ')[0]))));
   const list = items.map(x => x.n), folder = o.galleryFolder || '';
   const W = (typeof GALLERY_WORKER !== 'undefined' && GALLERY_WORKER) ? GALLERY_WORKER.replace(/\/$/, '') : '';
   const when = o.favouritesAt && o.favouritesAt.toDate ? ' · last changed ' + o.favouritesAt.toDate().toLocaleDateString('en-ZA', { day:'numeric', month:'short' }) : '';
@@ -1299,6 +1307,7 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="gallery-upload.js?v=5"></script>
 <script src="shoots.js?v=4"></script>
 <script src="client-docs.js?v=2"></script>
+<script src="people.js?v=1"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>

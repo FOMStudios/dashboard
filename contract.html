@@ -749,6 +749,14 @@ ${f.revisions ? `<tr><td class="lbl">Rounds of Revisions</td><td>${esc(f.revisio
         <div class="sig-lbl">Signature &amp; Date</div>
         <div style="height:42px;"></div>
     </div>
+    ${(f.signers || window.CT_SIGNERS || []).map((n, k) => `<div class="sig-party">
+        <h3>Client ${k + 2}</h3>
+        <div class="sig-lbl">Name</div>
+        <div class="sig-val">${esc(n)}</div>
+        <div class="sig-line"></div>
+        <div class="sig-lbl">Signature &amp; Date</div>
+        <div style="height:42px;"></div>
+    </div>`).join('')}
     <div class="sig-party">
         <h3>${esc(ct.biz.name)}</h3>
         <div class="sig-lbl">Authorised Representative</div>
