@@ -12,12 +12,18 @@
     s.textContent = '.cd-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}' +
       '.cd-row b{font-size:14.5px}.cd-row small{display:block;font-size:12.5px;color:var(--ink-soft)}.cd-acts{display:flex;flex-wrap:wrap;gap:6px}.cd-acts .op-btn{font-size:12.5px;padding:7px 10px}' +
       '.cd-pill{border:0;border-radius:99px;padding:6px 11px;font:600 12px/1 inherit;cursor:pointer;background:var(--line);color:var(--ink)}.cd-pill.on{background:#1e7d43;color:#fff}' +
+      '.cd-row.paid{border-color:#1e7d43;background:rgba(30,125,67,.07)}.cd-paid{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:#1e7d43;border-radius:99px;padding:3px 8px;vertical-align:middle}.cd-part{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#8a5a00;background:#fff1d6;border-radius:99px;padding:3px 8px;vertical-align:middle}' +
       '.cd-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:6px 0 8px}.cd-tip{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px}';
     document.head.appendChild(s);
   }
+  /* what the client has paid (booking Paid) goes to the invoices in order, oldest first */
+  function payState(o){
+    var left = +o.paid || 0;
+    return (Array.isArray(o.invoices) ? o.invoices : []).map(function(x){ var t = +x.total || 0, p = Math.max(0, Math.min(t, left)); left -= p; return { paid:p, full:t > 0 && p >= t }; });
+  }
   function html(o, i){
     css();
-    var inv = Array.isArray(o.invoices) ? o.invoices : [], c = o.contract && o.contract.html ? o.contract : null, sum = inv.reduce(function(a, x){ return a + (+x.total || 0); }, 0);
+    var PS = payState(o), inv = Array.isArray(o.invoices) ? o.invoices : [], c = o.contract && o.contract.html ? o.contract : null, sum = inv.reduce(function(a, x){ return a + (+x.total || 0); }, 0);
     return '<div id="cdBox" style="margin-top:10px">' +
       '<div class="cd-h">Contract</div>' +
       (c ? '<div class="cd-row"><div><b>' + e((c.fields && (c.fields.package || c.fields.shootType)) || 'Contract') + '</b><small>Saved ' + e(nice(c.updatedAt || c.savedAt)) + (o.contractSigned ? ' · ✓ signed' + (o.signedName ? ' by ' + e(o.signedName) : '') : ' · waiting for their signature in the portal') + '</small></div>' +
@@ -26,7 +32,8 @@
       (c ? '' : '<div class="cd-acts" style="margin:0 0 12px"><a class="op-btn" href="contract.html?o=' + encodeURIComponent(o.id) + '">+ Make contract</a></div>') +
       '<div class="cd-h">Invoices' + (inv.length ? ' · ' + R(sum) + ' total' : '') + '</div>' +
       (inv.length ? inv.map(function(x, k){
-        return '<div class="cd-row" data-cdk="' + k + '"><div><b>Invoice #' + e(x.no || k + 1) + ' · ' + R(x.total) + '</b><small>' + e(x.title || '') + (x.date ? ' · ' + e(nice(x.date)) : '') + (+x.due && +x.due !== +x.total ? ' · due now ' + R(x.due) : '') + '</small></div>' +
+        var ps = PS[k] || {};
+        return '<div class="cd-row' + (ps.full ? ' paid' : '') + '" data-cdk="' + k + '"><div><b>Invoice #' + e(x.no || k + 1) + ' · ' + R(x.total) + (ps.full ? ' <span class="cd-paid">✓ PAID</span>' : ps.paid ? ' <span class="cd-part">' + R(ps.paid) + ' paid</span>' : '') + '</b><small>' + e(x.title || '') + (x.date ? ' · ' + e(nice(x.date)) : '') + (+x.due && +x.due !== +x.total ? ' · due now ' + R(x.due) : '') + '</small></div>' +
           '<div class="cd-acts"><button type="button" class="cd-pill' + (x.inPortal !== false ? ' on' : '') + '" data-cd="portal" title="Show this invoice in their portal">' + (x.inPortal !== false ? '✓ In portal' : 'Hidden') + '</button>' +
           '<a class="op-btn" href="calculator.html?inv=' + encodeURIComponent(o.id + '.' + x.id) + '">Edit</a><button type="button" class="op-btn red" data-cd="rm">Delete</button></div></div>';
       }).join('') : '<p class="cd-tip">No invoices saved yet. Build one in the calculator and tap Save to client.</p>') +
