@@ -45,14 +45,15 @@
     if(!p || !Array.isArray(p.groups) || !p.groups.length) p = DEF;
     return { lead:T(p.lead, 300), note:T(p.note, 140) || DEF.note,
       groups:p.groups.slice(0, 12).map(function(g){ var o = { name:T(g.name, 50), sub:T(g.sub, 200), tiers:(g.tiers || []).slice(0, 6).map(function(t){
-        var x = { label:T(t.label, 40), price:P(t.price), was:P(t.was), time:T(t.time, 60), deliv:T(t.deliv, 60), items:(t.items || []).map(function(i){ return T(i, 120); }).filter(Boolean).slice(0, 10) }; if(t.pop) x.pop = true; if(x.was === '' || x.was === x.price) delete x.was; return x; }).filter(function(t){ return t.price !== '' || t.label; }) };
+        var x = { label:T(t.label, 40), price:P(t.price), was:P(t.was), saleEnd:/^\d{4}-\d{2}-\d{2}$/.test(String(t.saleEnd || '')) ? String(t.saleEnd) : '', time:T(t.time, 60), deliv:T(t.deliv, 60), items:(t.items || []).map(function(i){ return T(i, 120); }).filter(Boolean).slice(0, 10) }; if(t.pop) x.pop = true; if(x.was === '' || x.was === x.price){ delete x.was; x.saleEnd = ''; } if(!x.saleEnd) delete x.saleEnd; return x; }).filter(function(t){ return t.price !== '' || t.label; }) };
         if(g.off) o.off = true; if(T(g.img, 200)) o.img = T(g.img, 200); return o; }).filter(function(g){ return g.name; }),
       extras:(p.extras || []).slice(0, 20).map(function(x){ return { name:T(x.name, 80), price:P(x.price) }; }).filter(function(x){ return x.name; }) };
   }
   var BOX = null;
   function tierRow(t){
     return '<div class="wp-t"><div class="ws-grid"><div class="ws-f"><label>Option</label><input data-t="label" maxlength="40" value="' + e(t.label) + '" placeholder="1 hour"></div><div class="ws-f"><label>Price (R)</label><input data-t="price" maxlength="20" inputmode="numeric" value="' + e(t.price) + '" placeholder="800"></div>' +
-      '<div class="ws-f"><label>Was (sale, optional)</label><input data-t="was" maxlength="20" inputmode="numeric" value="' + e(t.was == null ? '' : t.was) + '" placeholder="Shown crossed out"></div><div class="ws-f"></div>' +
+      '<div class="ws-f"><label>Was (sale, optional)</label><input data-t="was" maxlength="20" inputmode="numeric" value="' + e(t.was == null ? '' : t.was) + '" placeholder="Shown crossed out"></div><div class="ws-f"><label>Sale ends (optional)</label><input data-t="saleEnd" type="date" value="' + e(t.saleEnd || '') + '"></div>' +
+      (t.was && t.saleEnd && t.saleEnd < today() ? '<p class="ws-help ws-wide" style="margin:0;color:#b3261e">This sale ended on ' + e(t.saleEnd) + '. The page shows ' + e(t.was) + ' again. Clear Was and Sale ends, or set a new date.</p>' : '') +
       '<div class="ws-f"><label>Coverage line</label><input data-t="time" maxlength="60" value="' + e(t.time) + '" placeholder="1 hour coverage"></div>' +
       '<div class="ws-f"><label>Short summary</label><input data-t="deliv" maxlength="60" value="' + e(t.deliv) + '" placeholder="30-40 Photos"></div>' +
       '<div class="ws-f ws-wide"><label>What they get (one per line)</label><textarea data-t="items" style="min-height:70px">' + e((t.items || []).join('\n')) + '</textarea></div></div>' +
@@ -81,10 +82,11 @@
     var q = function(r, s){ var el = r.querySelector(s); return el ? el.value : ''; };
     return norm({ lead:q(BOX, '[data-p=lead]'), note:q(BOX, '[data-p=note]'),
       groups:[].map.call(BOX.querySelectorAll('.wp-g'), function(g){ return { name:q(g, '[data-g=name]'), sub:q(g, '[data-g=sub]'), off:!g.querySelector('[data-g=on]').checked, img:g.dataset.img || '',
-        tiers:[].map.call(g.querySelectorAll('.wp-t'), function(t){ return { label:q(t, '[data-t=label]'), price:q(t, '[data-t=price]'), time:q(t, '[data-t=time]'), deliv:q(t, '[data-t=deliv]'), was:q(t, '[data-t=was]'), items:q(t, '[data-t=items]').split('\n'), pop:t.querySelector('[data-t=pop]').checked }; }) }; }),
+        tiers:[].map.call(g.querySelectorAll('.wp-t'), function(t){ return { label:q(t, '[data-t=label]'), price:q(t, '[data-t=price]'), time:q(t, '[data-t=time]'), deliv:q(t, '[data-t=deliv]'), was:q(t, '[data-t=was]'), saleEnd:q(t, '[data-t=saleEnd]'), items:q(t, '[data-t=items]').split('\n'), pop:t.querySelector('[data-t=pop]').checked }; }) }; }),
       extras:[].map.call(BOX.querySelectorAll('.wp-e'), function(r){ return { name:q(r, '[data-e=name]'), price:q(r, '[data-e=price]') }; }) });
   }
   /* card photos: 'r2:<file>' (uploaded, served by the gallery Worker), a site path like assets/sm/card1.jpg, or https */
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   var WK = 'https://fom-gallery.cold-moon-d65c.workers.dev';
   function picUrl(s){ s = String(s || ''); if(!s) return ''; if(s.indexOf('r2:') === 0) return WK + '/file?g=portfolio%2F&n=' + encodeURIComponent(s.slice(3)); if(/^https?:\/\//.test(s)) return s; return 'https://www.fomstudios.co.za/' + s.replace(/^\//, ''); }
   function setPic(card, src){
@@ -145,6 +147,7 @@
       var k = kind(g.name);
       g.tiers.forEach(function(t, i){
         var nm = g.name + (t.label ? ' (' + t.label + ')' : '');
+        if(t.was != null && t.was !== '' && t.saleEnd && t.saleEnd < today()) t = Object.assign({}, t, { price:t.was });   // sale over: the normal price
         if(typeof t.price !== 'number'){ skip.push(nm + ': price is text'); return; }
         if(k === 'mini' || k === 'padel'){ if(i === 0) setNum(C.specialPrice, k, t.price, g.name); else if(!extra(nm, t.price)) skip.push(nm + ': not in the calculator'); return; }
         if(k){ var tr = tierFor(t.label, i, g.tiers.length); if(tr){ C.packagePrice[k] = C.packagePrice[k] || {}; setNum(C.packagePrice[k], tr, t.price, g.name + ', ' + (TL[tr] || tr)); return; } }
