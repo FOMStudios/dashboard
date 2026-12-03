@@ -671,6 +671,7 @@ function renderPanel(fresh){
 
     <section class="op-sec"><h3>Contract and invoice</h3>
       ${signed}
+      ${window.FOM_DOCS?FOM_DOCS.html(o,i):''}
       <div class="op-g" style="margin-top:10px">
         ${F('contractUrl','Contract link','placeholder="Cloudflare R2 link" autocomplete="off"','',true)}
         ${F('invoiceUrl','Invoice link','placeholder="Cloudflare R2 link" autocomplete="off"','',true)}
@@ -699,6 +700,7 @@ function renderPanel(fresh){
   $('opDone').onclick=closePanel;
   if(window.FOM_PREV && o.galleryFolder) FOM_PREV.mount(body.querySelector('.pv-line'), o.galleryFolder);
   if(window.FOM_SHOOTS) FOM_SHOOTS.mount(body, o, i);
+  if(window.FOM_DOCS) FOM_DOCS.mount(body, o, i);
   if(fresh) body.scrollTop=0;
 }
 
@@ -1296,6 +1298,7 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="gallery-previews.js?v=1"></script>
 <script src="gallery-upload.js?v=5"></script>
 <script src="shoots.js?v=4"></script>
+<script src="client-docs.js?v=1"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>

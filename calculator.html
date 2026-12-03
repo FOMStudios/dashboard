@@ -953,6 +953,8 @@ let state = {
 function buildExtraOptions(){
   const opts = [];
   Object.keys(CONFIG.deliverable).forEach(k => opts.push(`<option value="dlv:${k}">${k}</option>`));
+  opts.push(`<option value="hours:photographer">Photographer (hours)</option>`);
+  opts.push(`<option value="hours:videographer">Videographer (hours)</option>`);
   opts.push(`<option value="hour:photographer">Extra Photographer hour</option>`);
   opts.push(`<option value="hour:videographer">Extra Videographer hour</option>`);
   opts.push(`<option value="flat:revision">Revision / extra edit</option>`);
@@ -966,6 +968,8 @@ function extraToLine(value, qty){
     const rate = state.basis === 'normal' ? CONFIG.normal[key] : CONFIG.deliverable[key];
     return L(key, rate, qty);
   }
+  // plain coverage hours (no "Extra"): the quantity box is the number of hours, priced at your hourly rate
+  if(kind === 'hours') return L(key === 'photographer' ? 'Photographer coverage (per hour)' : 'Videographer coverage (per hour)', CONFIG.hourly[key], qty);
   if(kind === 'hour') return L(key === 'photographer' ? "Extra Photographer hour" : "Extra Videographer hour", CONFIG.hourly[key], qty);
   const map = { revision:["Revision", CONFIG.revision], secondShooter:["Second shooter", CONFIG.secondShooter], overhead:["Studio overhead", CONFIG.overhead] };
   return L(map[key][0], map[key][1], qty);
@@ -1148,7 +1152,7 @@ function buildInvoice(){
     }
     total = discounted;
   }
-  document.getElementById('psSubtotal').textContent = RZA(total);
+  document.getElementById('psSubtotal').textContent = RZA(total); window.INV_SUB = total;   // used by Save to client
 
   if(PAY.mode === 'balance'){
     const dep = Math.round(total * (PAY.depositPct/100));
@@ -1477,7 +1481,7 @@ function calcCloudLoad(db){            // called once you are logged in
     resetConfig(); applySettings(s);
     try{ localStorage.setItem(LS_KEY, j); }catch(e){}
     buildTypeOptions(); buildExtraOptions(); render(); renderInvoiceExtras();
-  }).catch(e => console.warn('calculator settings:', e));
+  }).catch(e => console.warn('calculator settings:', e)).finally(() => { setTimeout(() => { if(window.FOM_INVSAVE) FOM_INVSAVE.boot(db); }, 300); });
   FOM_BIZ.getSettings(db, 'contract').then(snap => {
     if(!snap.exists || !snap.data().json) return;
     try{ const s = JSON.parse(snap.data().json); applyBiz(s); localStorage.setItem('fom.contract.v1', snap.data().json); }catch(e){}
@@ -2011,6 +2015,8 @@ function closePreview(){
   }catch(e){ console.warn('meeting quote', e); }
 })();
 </script>
+<script src="client-pick.js?v=1"></script>
+<script src="invoice-save.js?v=1"></script>
 <script src="activity.js?v=3"></script>
 <script src="app.js?v=12"></script>
 </body>
