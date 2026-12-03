@@ -254,7 +254,24 @@ async function sendPush(env, sub, msg) {
   return fetch(sub.endpoint, { method: 'POST', body, headers: {
     Authorization: await vapidHeader(env, sub.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' } });
 }
-async function pushAll(env, msg) {
+/* Never send the same notification twice: two visitors (or two taps) can arrive at the same moment, both see "time to
+   notify" and both send. The first one claims a small R2 marker with a conditional write; the other one sees it and stays quiet.
+   Same title and text within 2 minutes = a duplicate. With { byTag: ms } any message with the same tag in that window counts. */
+async function pushAll(env, msg, opt) {
+  try {
+    const tag = String(msg.tag || (msg.title + '|' + msg.body)).replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || 'x';
+    const key = '_push/once/' + tag + '.json', sig = String(msg.title || '') + '|' + String(msg.body || '');
+    const win = (opt && opt.byTag) || 120e3;
+    const cur = await env.BUCKET.get(key);
+    let prev = null; if (cur) { try { prev = await cur.json(); } catch (e) {} }
+    if (prev && Date.now() - (prev.at || 0) < win && (opt && opt.byTag ? true : prev.sig === sig)) return { sent: 0, skipped: true };
+    const ok = await env.BUCKET.put(key, JSON.stringify({ sig, at: Date.now() }), { httpMetadata: { contentType: 'application/json' },
+      onlyIf: new Headers(cur ? { 'If-Match': cur.etag } : { 'If-None-Match': '*' }) });
+    if (ok === null) return { sent: 0, skipped: true };   // someone else claimed it a moment ago
+  } catch (e) { /* if the marker fails, still send */ }
+  return pushAllNow(env, msg);
+}
+async function pushAllNow(env, msg) {
   const subs = await R2J(env, '_push/subs.json', []);
   if (!subs.length) return { sent: 0, devices: 0 };
   let sent = 0; const keep = [];
@@ -286,7 +303,7 @@ async function handlePush(path, request, env) {
     return json({ ok: true, devices: subs.length });
   }
   if (path === '/push/test') {
-    const r = await pushAll(env, { title: 'Notifications are on', body: 'You will hear from FOM Studios and Shot by A clients here.', url: 'dashboard.html', tag: 'fom-test' });
+    const r = await pushAllNow(env, { title: 'Notifications are on', body: 'You will hear from FOM Studios and Shot by A clients here.', url: 'dashboard.html', tag: 'fom-test' });
     return json({ ok: r.sent > 0, ...r });
   }
   if (path === '/push/orders') {
@@ -1035,7 +1052,7 @@ async function handleGroup(path, request, env, url, ctx) {
       if (first || due) {
         r.lastPush = Date.now();
         const msg = { title: (r.biz === 'sba' ? 'Shot by A: ' : '') + 'Group gallery 👥', body: r.title + ': ' + r.views + (r.views === 1 ? ' person has' : ' people have') + ' opened the group link' + (r.dls ? ', ' + r.dls + ' downloads' : '') + '.', url: 'database.html', tag: 'fom-group-' + r.s };
-        if (ctx && ctx.waitUntil) ctx.waitUntil(pushAll(env, msg)); else await pushAll(env, msg);
+        if (ctx && ctx.waitUntil) ctx.waitUntil(pushAll(env, msg, { byTag: 30 * 60e3 })); else await pushAll(env, msg, { byTag: 30 * 60e3 });
       }
       idx[r.s] = r; await R2P(env, '_groups/index.json', idx);
     }
