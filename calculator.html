@@ -999,7 +999,7 @@ function render(){
   document.getElementById('ivTitle').textContent = TYPE_LABEL[state.type];
   const qtyTxt = state.pkgQty>1 ? ` × ${state.pkgQty}` : '';
   document.getElementById('ivSub').textContent =
-    isCustom ? 'Custom quote' : (isTiered ? state.tier + ' package' + qtyTxt : 'Package' + qtyTxt);
+    isCustom ? 'Custom quote' : (isTiered ? tierName(state.tier) + ' package' + qtyTxt : 'Package' + qtyTxt);
 
   const body = document.getElementById('ivBody');
   body.innerHTML = '';
@@ -1089,7 +1089,7 @@ function invoiceItems(){
   } else {
     const price = pkgPrice(state.type, state.tier);
     const label = TIERED.includes(state.type)
-      ? `${state.tier} Package - ${TYPE_LABEL[state.type]}`
+      ? `${tierName(state.tier)} Package - ${TYPE_LABEL[state.type]}`
       : TYPE_LABEL[state.type];
     items.push(L(label, price, state.pkgQty));
     state.extras.forEach(ln => items.push(ln));
@@ -1184,7 +1184,7 @@ function buildInvoice(){
   notes.innerHTML = '';
   if(state.type !== 'custom'){
     const list = contentText(state.type, state.tier).join('\n');
-    const head = TIERED.includes(state.type) ? `${state.tier} Package:` : `${TYPE_LABEL[state.type]}:`;
+    const head = TIERED.includes(state.type) ? `${tierName(state.tier)} Package:` : `${TYPE_LABEL[state.type]}:`;
     notes.appendChild(noteRow(head, list));
   }
   const extra = document.getElementById('invnotes').value.trim();
@@ -1281,8 +1281,11 @@ async function preparePayLinks(){
 /* ---- shareable pay link (works on mobile, unlike PDF buttons) ---- */
 function packageLabel(){
   return state.type==='custom' ? 'your custom quote'
-    : (TIERED.includes(state.type) ? `${state.tier} - ${TYPE_LABEL[state.type]}` : TYPE_LABEL[state.type]);
+    : (TIERED.includes(state.type) ? `${tierName(state.tier)} - ${TYPE_LABEL[state.type]}` : TYPE_LABEL[state.type]);
 }
+/* the name shown for Bronze / Silver / Gold (Shot by A: 1 hour, 2 hours, 3 hours). Saved in CONFIG.tierLabel */
+function tierName(t){ return (CONFIG.tierLabel && String(CONFIG.tierLabel[t] || '').trim()) || t; }
+function syncTierNames(){ const sel = $('tier'); if(!sel) return; [].forEach.call(sel.options, o => { o.textContent = tierName(o.value); }); }
 let lastAutoMsg = '';
 function defaultWaMsg(){ return `Hi! Here's your ${FOM_BIZ.b.name} invoice for ${packageLabel()} - ${RZA(liveTotal)}. Pay securely below:`; }
 function refreshWaMsg(){
@@ -1351,11 +1354,12 @@ $('exportBtn').addEventListener('click', async () => {
    ║  The CONFIG block above is only the starting point. Anything you    ║
    ║  save from the Data button is stored in your account and wins.      ║
    ╚══════════════════════════════════════════════════════════════════╝ */
+CONFIG.tierLabel = {};         // names shown for Bronze / Silver / Gold (empty = those names)
 CONFIG.extraPackages = [];     // your own flat-price packages
 CONFIG.advisorIgnore = [];     // packages the advisor should stop nagging about
 CONFIG.invoice = { bank:[], confirm:'', payNote:'', terms:'' };   // editable invoice details (Data > Invoice)
 const DEFAULTS = JSON.parse(JSON.stringify(CONFIG));
-const LS_KEY = 'fom.calc.v1';
+const LS_KEY = 'fom.calc.v1' + ((window.FOM_BIZ && FOM_BIZ.isSba) ? '.sba' : '');   // each business keeps its own prices on this device
 let CLOUD_DB = null;
 const clone = o => JSON.parse(JSON.stringify(o));
 const escH = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1391,6 +1395,7 @@ function applySettings(s){
         items, contents:String(p.contents||'').slice(0,800) };
     });
   }
+  if(s.tierLabel && typeof s.tierLabel === 'object'){ C.tierLabel = {}; ['Bronze','Silver','Gold'].forEach(t => { const v = String(s.tierLabel[t] || '').trim().slice(0, 30); if(v) C.tierLabel[t] = v; }); }
   if(s.sbaPriceList) C.sbaPriceList = String(s.sbaPriceList).slice(0, 20);   // Shot by A price list loaded (sba-calc.js)
   if(Array.isArray(s.advisorIgnore)) C.advisorIgnore = s.advisorIgnore.map(String).slice(0,200);
   if(s.invoice && typeof s.invoice === 'object'){
@@ -1405,6 +1410,7 @@ function resetConfig(){ Object.keys(DEFAULTS).forEach(k => { CONFIG[k] = clone(D
 
 /* ---- quote-type dropdown: add your own packages ---- */
 function buildTypeOptions(){
+  syncTierNames();
   const sel = $('qtype'); if(!sel) return;
   [].forEach.call(sel.querySelectorAll('option[data-user]'), o => o.remove());
   Object.keys(TYPE_LABEL).forEach(k => { if(isUserPkg(k)) delete TYPE_LABEL[k]; });
@@ -1674,6 +1680,7 @@ function pkgsHTML(){
     ${types.map(([t, n]) => `<div class="dm-tier"><span class="nm">${n}</span>${tiers.map(r => `<span class="pw">${nIn('packagePrice.' + t + '.' + r)}${dot(t + '|' + r)}</span>`).join('')}</div>`).join('')}
     <div class="dm-sub">What each tier includes</div>
     <div class="dm-tier"><span></span>${tiers.map(t => `<span class="hd">${t}</span>`).join('')}</div>
+    <div class="dm-tier"><span class="nm">Name shown</span>${tiers.map(r => `<span><input type="text" maxlength="30" data-tn="${r}" placeholder="${r}" value="${escH((D.tierLabel && D.tierLabel[r]) || '')}" title="What the invoice and the tier list call it (empty: ${r})"></span>`).join('')}</div>
     <div class="dm-tier"><span class="nm">Coverage hours</span>${tiers.map(r => `<span>${nIn('tierHours.' + r, '0.5')}</span>`).join('')}</div>
     <div class="dm-tier"><span class="nm">Free hours</span>${tiers.map(r => `<span>${nIn('tierFreeHours.' + r, '0.5')}</span>`).join('')}</div>
     <div class="dm-tier"><span class="nm">Photo set</span>${tiers.map(r => `<span><select data-sel="photoTier.${r}">${photoKeys.map(k => `<option value="${escH(k)}"${D.photoTier[r] === k ? ' selected' : ''}>${escH(k)}</option>`).join('')}</select></span>`).join('')}</div>
@@ -1870,6 +1877,8 @@ function closePreview(){
     refreshLive();
   });
   $('dmBody').addEventListener('change', e => { const t = e.target; if(t.dataset.sel){ setP(D, t.dataset.sel, t.value); refreshLive(); } });
+  // tier names (Bronze / Silver / Gold shown as something else, e.g. 1 hour)
+  $('dmBody').addEventListener('input', e => { const t = e.target; if(!t.dataset.tn) return; D.tierLabel = Object.assign({}, D.tierLabel || {}); const v = t.value.trim(); if(v) D.tierLabel[t.dataset.tn] = v; else delete D.tierLabel[t.dataset.tn]; refreshLive(); });
   function drawFuelNote(){ const el = $('dmBody').querySelector('.dm-sec .dm-help b'); if(el) el.textContent = RZA(D.fuel.price / (D.fuel.consumption || 1)); }
   $('dmBody').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if(!b) return;
@@ -2018,7 +2027,7 @@ function closePreview(){
 </script>
 <script src="client-pick.js?v=1"></script>
 <script src="invoice-save.js?v=1"></script>
-<script src="sba-calc.js?v=1"></script>
+<script src="sba-calc.js?v=2"></script>
 <script src="activity.js?v=3"></script>
 <script src="app.js?v=12"></script>
 </body>

@@ -16,10 +16,21 @@
     C.specialPrice.mini = 400;
     C.extraPackages = (C.extraPackages || []).filter(function(p){ return p.id !== 'pv30'; });
     C.extraPackages.push({ id:'pv30', name:'Photo + Video (30 min)', price:600, ph:0.5, vh:0.5, rev:1, oh:1, items:{}, contents:'30 minute coverage, 15 edited photos, 1 short reel (15 to 30 seconds)' });
+    C.tierLabel = { Bronze:'1 hour', Silver:'2 hours', Gold:'3 hours' };
     C.sbaPriceList = MARK;
   }
+  function save(db){
+    var j = JSON.stringify(JSON.parse(JSON.stringify(CONFIG)));
+    try{ localStorage.setItem(LS_KEY, j); }catch(e){}
+    return db.collection('settings').doc(FOM_BIZ.sid('calculator')).set({ json:j, updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+  }
   async function check(db){
-    if(!(window.FOM_BIZ && FOM_BIZ.isSba) || CONFIG.sbaPriceList === MARK) return;
+    if(!(window.FOM_BIZ && FOM_BIZ.isSba)) return;
+    if(CONFIG.sbaPriceList === MARK){
+      // price list loaded before the tier names existed: name them 1, 2 and 3 hours once
+      if(!Object.keys(CONFIG.tierLabel || {}).length){ CONFIG.tierLabel = { Bronze:'1 hour', Silver:'2 hours', Gold:'3 hours' }; save(db); buildTypeOptions(); render(); }
+      return;
+    }
     var host = document.querySelector('.card') || document.body; if(document.getElementById('sbaPl')) return;
     var c = document.createElement('div'); c.id = 'sbaPl';
     c.style.cssText = 'margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#f7ecec;border:1px solid #e6c9c9;color:#3a1010;font-size:14px;line-height:1.45';
@@ -29,10 +40,7 @@
     document.getElementById('sbaPlNo').onclick = function(){ c.remove(); };
     document.getElementById('sbaPlGo').onclick = async function(){
       apply();
-      var j = JSON.stringify(JSON.parse(JSON.stringify(CONFIG)));
-      try{ localStorage.setItem(LS_KEY, j); }catch(e){}
-      try{ await db.collection('settings').doc(FOM_BIZ.sid('calculator')).set({ json:j, updatedAt:firebase.firestore.FieldValue.serverTimestamp() }); }
-      catch(e){ alert('Loaded here, but could not save it online: ' + e.message); }
+      try{ await save(db); }catch(e){ alert('Loaded here, but could not save it online: ' + e.message); }
       buildTypeOptions(); buildExtraOptions(); render(); renderInvoiceExtras();
       c.innerHTML = '<b>Price list loaded.</b> The calculator now uses Amarah\'s prices. Check them in Data.';
       setTimeout(function(){ c.remove(); }, 6000);
