@@ -46,7 +46,7 @@
       '.sh-live{border:0;border-radius:99px;padding:6px 12px;font:600 12.5px/1 inherit;cursor:pointer;background:var(--line);color:var(--ink);white-space:nowrap}.sh-live.on{background:#1e7d43;color:#fff}' +
       '.sh-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sh-acts .op-btn{font-size:12.5px;padding:7px 10px}.sh-empty{font-size:13px;color:var(--ink-soft);margin:0 0 10px}' +
       '.sh-f{margin:0 0 10px}.sh-f label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin:0 0 4px}.sh-f input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--bg);color:var(--ink)}' +
-      '.sh-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.sh-f input,.sh-f select{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}.sh-f input[type=date]{display:block;min-height:46px;text-align:left}@media(max-width:420px){.sh-two{grid-template-columns:1fr;gap:0}}.sh-hint{font-size:12px;color:var(--ink-soft);margin-top:4px}';
+      '.sh-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.sh-f input,.sh-f select{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}.sh-f input[type=date]{display:block;min-height:48px;text-align:left}@media(max-width:420px){.sh-two{grid-template-columns:1fr;gap:0}}.sh-hint{font-size:12px;color:var(--ink-soft);margin-top:4px}';
     document.head.appendChild(s);
   }
 

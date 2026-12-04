@@ -243,9 +243,13 @@ table.orders thead th.sorted .ar{opacity:1;color:var(--accent);}
 .op-f label{font-size:12px;font-weight:700;color:var(--ink-soft);}
 .op-f input,.op-f select,.op-f textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink);}
 .op-f textarea{min-height:76px;resize:vertical;line-height:1.45;}
+/* every box and dropdown in the order panel the same height (Safari draws selects and dates shorter or taller) */
+.op-f input,.op-f select,.sh-f input,.sh-f select{box-sizing:border-box;height:48px;min-height:48px;line-height:1.2;}
+.op-f input[type=checkbox],.op-f input[type=radio],.sh-f input[type=checkbox],.sh-f input[type=radio]{height:auto;min-height:0;width:auto;}
+.op-f select,.sh-f select{-webkit-appearance:none;appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b6f76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer;}
 .deep-flash{box-shadow:0 0 0 3px var(--accent)!important;transition:box-shadow .3s;}
 /* iPhone draws date boxes wider than their column and centres the date: keep them inside the card */
-.op-f input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left;}
+.op-f input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:48px;text-align:left;}
 .op-f input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;}
 .op-f input:focus,.op-f select:focus,.op-f textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent);}
 .op-f .hint{font-size:11.5px;color:var(--ink-soft);line-height:1.4;}
@@ -1305,7 +1309,7 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="group-link.js?v=12"></script>
 <script src="gallery-previews.js?v=1"></script>
 <script src="gallery-upload.js?v=5"></script>
-<script src="shoots.js?v=4"></script>
+<script src="shoots.js?v=5"></script>
 <script src="client-docs.js?v=2"></script>
 <script src="people.js?v=1"></script>
 <script src="app.js?v=12"></script>
