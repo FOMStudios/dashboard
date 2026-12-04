@@ -116,7 +116,7 @@ service cloud.firestore {
                     && request.resource.data.source == 'website'
                     && request.resource.data.status == 'New enquiry'
                     && request.resource.data.category == 'Website enquiry'
-                    && request.resource.data.via in ['whatsapp', 'email']
+                    && request.resource.data.via in ['whatsapp', 'email', 'form']
                     && request.resource.data.contact is string && request.resource.data.contact.size() > 0 && request.resource.data.contact.size() <= 80
                     && request.resource.data.email is string && request.resource.data.email.size() <= 100
                     && request.resource.data.phone is string && request.resource.data.phone.size() <= 20

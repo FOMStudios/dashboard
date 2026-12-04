@@ -829,7 +829,7 @@ function drawLead(fresh){
           <div class="op-f"><label>Shoot</label><div>${esc(o.shootType||'-')}</div></div>
           <div class="op-f"><label>Package</label><div>${esc(o.pkg||'-')}</div></div>
           <div class="op-f"><label>Date</label><div>${o.shootDate?esc(niceDate(o.shootDate)):'Not sure yet'}</div></div>
-          <div class="op-f"><label>Sent by</label><div>${o.via==='email'?'Email':'WhatsApp'}</div></div>
+          <div class="op-f"><label>Sent by</label><div>${o.via==='email'?'Email':o.via==='form'?'Website form':'WhatsApp'}</div></div>
         </div>
         ${o.enquiry?`<div class="op-enq">${esc(o.enquiry)}</div>`:''}
         <div class="op-acts">${wa?`<a class="op-btn wa" href="${wa}" target="_blank" rel="noopener">Reply on WhatsApp</a>`:''}${o.email?`<a class="op-btn" href="mailto:${esc(o.email)}">Email</a>`:''}<a class="op-btn pri" href="meetings.html?new=lead:${encodeURIComponent(o.id)}">Start a meeting</a></div>
