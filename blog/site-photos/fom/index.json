@@ -1,0 +1,400 @@
+{
+ "updated": "2026-12-04",
+ "hash": "3k7h2s-49",
+ "biz": "fom",
+ "note": "Website photos (already public) for the morning Claude task to pick blog photos from. Made by blog.html. Each sheet shows up to 16 photos with their number in the corner.",
+ "photos": [
+  {
+   "no": 1,
+   "id": "s1",
+   "sheet": 1,
+   "cap": "Match Day",
+   "cat": "sports",
+   "alt": "Match day sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 2,
+   "id": "s2",
+   "sheet": 1,
+   "cap": "Action Shots",
+   "cat": "sports",
+   "alt": "Sports action photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 3,
+   "id": "s3",
+   "sheet": 1,
+   "cap": "Interviews",
+   "cat": "sports",
+   "alt": "Sports interview photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 4,
+   "id": "s4",
+   "sheet": 1,
+   "cap": "Event Coverage",
+   "cat": "sports",
+   "alt": "Event coverage photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 5,
+   "id": "s5",
+   "sheet": 1,
+   "cap": "Aerial Shot",
+   "cat": "other",
+   "alt": "Aerial drone photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 6,
+   "id": "s6",
+   "sheet": 1,
+   "cap": "Motorbikes",
+   "cat": "automotive",
+   "alt": "Motorbike photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 7,
+   "id": "s7",
+   "sheet": 1,
+   "cap": "Automotive",
+   "cat": "automotive",
+   "alt": "Automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 8,
+   "id": "s8",
+   "sheet": 1,
+   "cap": "Automotive",
+   "cat": "automotive",
+   "alt": "Automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 9,
+   "id": "s9",
+   "sheet": 1,
+   "cap": "Car Meets",
+   "cat": "automotive",
+   "alt": "Car meet automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 10,
+   "id": "s10",
+   "sheet": 1,
+   "cap": "Automotive",
+   "cat": "automotive",
+   "alt": "Automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 11,
+   "id": "s11",
+   "sheet": 1,
+   "cap": "Zaydaan",
+   "cat": "sports",
+   "alt": "Portrait photography: Zaydaan by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 12,
+   "id": "s12",
+   "sheet": 1,
+   "cap": "Zaydaan",
+   "cat": "sports",
+   "alt": "Portrait photography: Zaydaan by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 13,
+   "id": "s13",
+   "sheet": 1,
+   "cap": "Kyle Oliver",
+   "cat": "sports",
+   "alt": "Portrait photography: Kyle Oliver by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 14,
+   "id": "s14",
+   "sheet": 1,
+   "cap": "Motion Blur",
+   "cat": "sports",
+   "alt": "Sports motion-blur photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 15,
+   "id": "s15",
+   "sheet": 1,
+   "cap": "Team Spirit",
+   "cat": "sports",
+   "alt": "Team sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 16,
+   "id": "s16",
+   "sheet": 1,
+   "cap": "Details",
+   "cat": "sports",
+   "alt": "Sports detail photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 17,
+   "id": "s17",
+   "sheet": 2,
+   "cap": "Pixel Stretch",
+   "cat": "sports",
+   "alt": "Creative sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 18,
+   "id": "s18",
+   "sheet": 2,
+   "cap": "Zaydaan",
+   "cat": "sports",
+   "alt": "Portrait photography: Zaydaan by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 19,
+   "id": "s19",
+   "sheet": 2,
+   "cap": "Soccer",
+   "cat": "sports",
+   "alt": "Soccer photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 20,
+   "id": "s20",
+   "sheet": 2,
+   "cap": "Soccer",
+   "cat": "sports",
+   "alt": "Soccer photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 21,
+   "id": "s21",
+   "sheet": 2,
+   "cap": "Soccer",
+   "cat": "sports",
+   "alt": "Soccer photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 22,
+   "id": "s22",
+   "sheet": 2,
+   "cap": "Soccer",
+   "cat": "sports",
+   "alt": "Soccer photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 23,
+   "id": "s23",
+   "sheet": 2,
+   "cap": "BMW",
+   "cat": "automotive",
+   "alt": "BMW automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 24,
+   "id": "s24",
+   "sheet": 2,
+   "cap": "Rotary",
+   "cat": "automotive",
+   "alt": "Mazda RX7 rotary automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 25,
+   "id": "s25",
+   "sheet": 2,
+   "cap": "325i",
+   "cat": "automotive",
+   "alt": "BMW 325i automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 26,
+   "id": "s26",
+   "sheet": 2,
+   "cap": "RX7",
+   "cat": "automotive",
+   "alt": "Mazda RX7 automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 27,
+   "id": "s27",
+   "sheet": 2,
+   "cap": "S1000RR",
+   "cat": "automotive",
+   "alt": "BMW S1000RR motorcycle photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 28,
+   "id": "s28",
+   "sheet": 2,
+   "cap": "Porsche",
+   "cat": "automotive",
+   "alt": "Porsche automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 29,
+   "id": "s29",
+   "sheet": 2,
+   "cap": "Benz",
+   "cat": "automotive",
+   "alt": "Mercedes-Benz automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 30,
+   "id": "s30",
+   "sheet": 2,
+   "cap": "BMW",
+   "cat": "automotive",
+   "alt": "BMW automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 31,
+   "id": "s31",
+   "sheet": 2,
+   "cap": "Porsche",
+   "cat": "automotive",
+   "alt": "Porsche automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 32,
+   "id": "s32",
+   "sheet": 2,
+   "cap": "Porsche",
+   "cat": "automotive",
+   "alt": "Porsche automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 33,
+   "id": "s33",
+   "sheet": 3,
+   "cap": "Porsche",
+   "cat": "automotive",
+   "alt": "Porsche automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 34,
+   "id": "s34",
+   "sheet": 3,
+   "cap": "BMW",
+   "cat": "automotive",
+   "alt": "BMW automotive photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 35,
+   "id": "s35",
+   "sheet": 3,
+   "cap": "Swimming",
+   "cat": "sports",
+   "alt": "Swimming sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 36,
+   "id": "s36",
+   "sheet": 3,
+   "cap": "Swimming",
+   "cat": "sports",
+   "alt": "Swimming sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 37,
+   "id": "s37",
+   "sheet": 3,
+   "cap": "Swimming",
+   "cat": "sports",
+   "alt": "Swimming sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 38,
+   "id": "s38",
+   "sheet": 3,
+   "cap": "Swimming",
+   "cat": "sports",
+   "alt": "Swimming sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 39,
+   "id": "s39",
+   "sheet": 3,
+   "cap": "Swimming",
+   "cat": "sports",
+   "alt": "Swimming sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 40,
+   "id": "s40",
+   "sheet": 3,
+   "cap": "Swimming",
+   "cat": "sports",
+   "alt": "Swimming sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 41,
+   "id": "s41",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 42,
+   "id": "s42",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 43,
+   "id": "s43",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 44,
+   "id": "s44",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 45,
+   "id": "s45",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 46,
+   "id": "s46",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 47,
+   "id": "s47",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 48,
+   "id": "s48",
+   "sheet": 3,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  },
+  {
+   "no": 49,
+   "id": "s49",
+   "sheet": 4,
+   "cap": "Basketball",
+   "cat": "sports",
+   "alt": "Basketball sports photography by FOM Studios, Johannesburg"
+  }
+ ]
+}
