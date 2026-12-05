@@ -65,7 +65,7 @@
       "id": "fmx9386rs7iz70",
       "biz": "fom",
       "at": "2026-12-04T14:37:40.909Z",
-      "status": "pending",
+      "status": "done",
       "topic": "Year End Function Photographer Johannesburg: Plan Your Shoot",
       "keyword": "year end function photographer Johannesburg",
       "notes": "Corporate and club year-ends peak from late November to mid December, and organisers search for a photographer in the last few weeks.\nShow event and party frames from past FOM functions and walk planners through what a 2 hour photo or photo and video booking covers.\nOutline: Why year-end photos matter for your team and socials; Photo, video or both: picking the right package; A simple shot list: arrivals, speeches, awards, dance floor; Lighting tips for evening venues; Book your December date",
@@ -93,13 +93,14 @@
         "Use the keyword (or something close) in at least one ## subheading.",
         "Keyword used 0 times (0.0%). Use it a few more times, naturally.",
         "Add at least one photo."
-      ]
+      ],
+      "doneAt": "2026-12-05T02:48:30Z"
     },
     {
       "id": "fmx938o9532hel",
       "biz": "fom",
       "at": "2026-12-04T14:37:46.982Z",
-      "status": "pending",
+      "status": "done",
       "topic": "FOM Studio: Who We Are and What We Shoot in Joburg",
       "keyword": "fom studio",
       "notes": "People already search your name on Google, \"fom studio\" sits at position 5.8 and \"fom\" at 10.3, so a clear about post helps them land on you and not a different FOM.\nA friendly intro to Frames Of Motion: the story, the kinds of shoots (events, sport, cars, portraits, brands) and the real packages.\nOutline: What FOM stands for: Frames Of Motion; The shoots we love: events, sport, cars, portraits and brands; Packages at a glance: Mini Shoot to Photo and Video; How booking works on the website and WhatsApp; Say hi and book",
@@ -123,7 +124,8 @@
       "live": false,
       "issues": [
         "Add at least one photo."
-      ]
+      ],
+      "doneAt": "2026-12-05T02:48:30Z"
     }
   ]
 }
