@@ -30,7 +30,7 @@
   }
   function meta(sh){
     if(typeof GALLERY_WORKER === 'undefined' || !GALLERY_WORKER || !sh.folder || !sh.expiry) return;
-    try{ fetch(GALLERY_WORKER.replace(/\/$/, '') + '/meta?g=' + encodeURIComponent(sh.folder), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ expiry:sh.expiry, graceDays:7 }) }).catch(function(){}); }catch(x){}
+    try{ var u = firebase.auth().currentUser; if(!u) return; u.getIdToken().then(function(t){ return fetch(GALLERY_WORKER.replace(/\/$/, '') + '/meta?g=' + encodeURIComponent(sh.folder), { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + t }, body:JSON.stringify({ expiry:sh.expiry, graceDays:7 }) }); }).catch(function(){}); }catch(x){}
   }
   /* the upload and group link windows work on "an order"; give them one that points at this shoot */
   function proxy(o, sh){

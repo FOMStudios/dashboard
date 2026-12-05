@@ -607,8 +607,8 @@ async function handleSales(path, request, env, url) {
       let thumb = '', src, title = '';
       if (it.src === 'gallery') {
         const g = normPrefix(it.g), n = String(it.n || '');
-        if (!g || /^_|^sales\//.test(g) || kind(n) !== 'image' || !(await B.head(g + n))) return json({ error: 'A photo in your cart is no longer available.' }, 400);
-        src = { src: 'gallery', g, n }; thumb = `${url.origin}/file?g=${encodeURIComponent(g)}&n=${encodeURIComponent(n)}`; title = 'Your photo (' + n + ')';
+        if (!g || /^_|^sales\//.test(g) || kind(n) !== 'image' || !(await gkOk(env, g, it.k)) || !(await B.head(g + n))) return json({ error: 'A photo in your cart is no longer available.' }, 400);
+        src = { src: 'gallery', g, n }; thumb = `${url.origin}/file?g=${encodeURIComponent(g)}&n=${encodeURIComponent(n)}&k=${await gkFolder(env, g)}`; title = 'Your photo (' + n + ')';
       } else {
         const e = await ev(it.ev); const p = e && e.on && (e.photos || []).find(x => x.n === it.n);
         if (!p) return json({ error: 'A photo in your cart is no longer available.' }, 400);
@@ -1180,6 +1180,55 @@ async function handlePreview(path, request, env) {
   try { return json({ ok: true, token: await saCustomToken(env, r.uid) }); } catch (e) { return json({ error: 'Could not sign you in: ' + e.message }, 500); }
 }
 
+/* Gallery keys (5 Dec 2026): a client gallery folder only opens with its own key (k), made from a secret that stays in Cloudflare.
+   Public folders (website photos, decks, photo sales, blog, mood board uploads) need no key.
+   The client portal asks POST /gkey {o, g} with the client's Firebase login: the Worker reads that booking with the client's own
+   login (so only the booking's client or people can), checks the folder belongs to it, and returns the key.
+   The dashboard gets one admin key a month from GET /admin/gk (admin login), valid this month and last month. */
+const GK_PUBLIC = /^(portfolio|deck|sales|blog|mood-client)\//;
+let GK_CK = null;
+async function gkHmac(env, msg) {
+  if (!GK_CK) {
+    const sec = env.GALLERY_SECRET || env.FIREBASE_SA || '';
+    if (!sec) return '';
+    GK_CK = await crypto.subtle.importKey('raw', new TextEncoder().encode('fom-gk:' + sec), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  }
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', GK_CK, new TextEncoder().encode(msg)));
+  return [...sig].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const gkFolder = async (env, g) => (await gkHmac(env, 'g:' + g)).slice(0, 20);
+const gkMonth = (off) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - off); return d.toISOString().slice(0, 7); };
+const gkAdmin = async (env, off) => (await gkHmac(env, 'admin:' + gkMonth(off || 0))).slice(0, 24);
+async function gkOk(env, g, k) {
+  if (!g || GK_PUBLIC.test(g)) return true;
+  if (!(env.GALLERY_SECRET || env.FIREBASE_SA)) return true;   // no secret set up: stay open rather than break every gallery
+  k = String(k || '');
+  if (!k) return false;
+  if (k.length === 20) return k === await gkFolder(env, g);
+  return k === await gkAdmin(env, 0) || k === await gkAdmin(env, 1);
+}
+const gkSlug = s => (String(s || 'client').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client');
+async function handleGkey(path, request, env) {
+  if (path === '/admin/gk') {
+    if (!(await verifyAdmin(request, env))) return json({ error: 'not allowed' }, 401);
+    return json({ ok: true, k: await gkAdmin(env, 0), month: gkMonth(0) });
+  }
+  if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+  const u = await verifyUser(request, env);
+  if (!u) return json({ error: 'not signed in' }, 401);
+  let b = {}; try { b = await request.json(); } catch (e) {}
+  const o = String(b.o || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
+  const gs = (Array.isArray(b.g) ? b.g : [b.g]).slice(0, 20).map(x => normPrefix(String(x || ''))).filter(Boolean);
+  if (!o || !gs.length) return json({ error: 'missing o or g' }, 400);
+  const od = await fsGet(env, u.token, 'orders/' + o);   // the client's own login can only read their own booking
+  if (!od) return json({ error: 'not allowed' }, 403);
+  const ord = fsObj(od), sba = ord.biz === 'sba' || /^shotbya\//.test(ord.galleryFolder || '');
+  const mine = new Set([ord.galleryFolder, (sba ? 'shotbya/' : '') + gkSlug(ord.customer) + '/'].concat((ord.shoots || []).map(x => x && x.folder)).filter(Boolean).map(normPrefix));
+  const keys = {};
+  for (const g of gs) if (mine.has(g) && !/^_/.test(g) && g !== 'shotbya/') keys[g] = await gkFolder(env, g);
+  return json({ ok: true, keys });
+}
+
 /* Rate limits (5 Dec 2026): Cloudflare's free rate limiting binding, counted per visitor IP.
    Guessing paths (PINs, preview codes, vouchers) and anything that sends a message or saves something get a tight limit;
    everything public gets a generous one so a client scrolling a big gallery never hits it.
@@ -1216,6 +1265,7 @@ export default {
     if (path.startsWith('/admin/gup')) return handleGup(path, request, env, url);
     if (path.startsWith('/group/') || path === '/admin/groups' || path === '/admin/group') return handleGroup(path, request, env, url, ctx);
     if (path === '/admin/login' && request.method === 'POST') return handleLogin(request, env);
+    if (path === '/gkey' || path === '/admin/gk') return handleGkey(path, request, env);
     if (path === '/brief/get' || path === '/brief/send' || path === '/admin/brief-new' || path === '/admin/briefs') return handleBrief(path, request, env, url, ctx);
     if (path === '/event') return handleEvent(request, env, ctx);
     if (path === '/t') return handleTrack(request, env, ctx);
@@ -1232,6 +1282,9 @@ export default {
     // ---- list files in a folder ----
     if (path === '/list') {
       if (!g) return json({ error: 'missing g' }, 400);
+      const gk = url.searchParams.get('k') || '';
+      if (!(await gkOk(env, g, gk))) return json({ error: 'This gallery link is missing its key. Open it from your client portal.' }, 403);
+      const kq = gk ? '&k=' + encodeURIComponent(gk) : '';
       const out = [], pv = new Set();
       let cursor;
       do {
@@ -1244,13 +1297,13 @@ export default {
             name,
             size: o.size,
             kind: kind(name),
-            url: `${url.origin}/file?g=${encodeURIComponent(g)}&n=${encodeURIComponent(name)}`
+            url: `${url.origin}/file?g=${encodeURIComponent(g)}&n=${encodeURIComponent(name)}${kq}`
           });
         }
         cursor = r.truncated ? r.cursor : undefined;
       } while (cursor);
       out.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      for (const f of out) for (const sz of ['th', 'web']) { const pn = PV + sz + '/' + f.name + '.jpg'; if (pv.has(pn)) f[sz] = `${url.origin}/file?g=${encodeURIComponent(g)}&n=${encodeURIComponent(pn)}`; }
+      for (const f of out) for (const sz of ['th', 'web']) { const pn = PV + sz + '/' + f.name + '.jpg'; if (pv.has(pn)) f[sz] = `${url.origin}/file?g=${encodeURIComponent(g)}&n=${encodeURIComponent(pn)}${kq}`; }
       return json({ files: out });
     }
 
@@ -1258,6 +1311,7 @@ export default {
     if (path === '/file') {
       const n = url.searchParams.get('n');
       if (!g || !n) return json({ error: 'missing g or n' }, 400);
+      if (!(await gkOk(env, g, url.searchParams.get('k')))) return json({ error: 'This gallery link is missing its key. Open it from your client portal.' }, 403);
       const key = g + n;
       // Video players fetch big files in pieces (Range requests). Every piece must say exactly
       // which bytes it holds, or the player stalls (this was the "big MP4 gets stuck" bug).
@@ -1330,6 +1384,7 @@ export default {
     // ---- write/update a folder's expiry manifest (called by the admin Database) ----
     if (path === '/meta' && request.method === 'POST') {
       if (!g) return json({ error: 'missing g' }, 400);
+      if (!(await verifyAdmin(request, env))) return json({ error: 'not allowed' }, 401);   // 5 Dec 2026: only the dashboard sets a gallery's expiry (the nightly clean-up deletes expired galleries)
       let body = {};
       try { body = await request.json(); } catch (e) {}
       const meta = { expiry: body.expiry || '', graceDays: Number(body.graceDays ?? 7), updated: new Date().toISOString() };

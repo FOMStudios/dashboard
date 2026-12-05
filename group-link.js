@@ -85,7 +85,7 @@
     var cm = g.coverMode || 'client', cv = g.cover && g.cover.n ? g.cover : null;
     var txt = cm === 'own' ? 'Its own photo (only this link)' : cm === 'default' ? 'Business header' : (o._shoot ? 'Same as this shoot\'s gallery' : 'Same as ' + e(first(o)) + '\'s gallery');
     return '<div class="gl-hv" style="margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px">' +
-      (cv ? '<span class="gl-hth" style="background-image:url(\'' + e(W + '/file?g=' + encodeURIComponent(g.folder || o.galleryFolder) + '&n=' + encodeURIComponent(cv.n)) + '\');background-position:' + (+cv.fx || 50) + '% ' + (+cv.fy || 40) + '%"></span>' : '<span class="gl-hth" style="display:grid;place-items:center;color:#fff;font-size:18px">🖼</span>') +
+      (cv ? '<span class="gl-hth" style="background-image:url(\'' + e(W + '/file?g=' + encodeURIComponent(g.folder || o.galleryFolder) + '&n=' + encodeURIComponent(cv.n) + FOM_GK()) + '\');background-position:' + (+cv.fx || 50) + '% ' + (+cv.fy || 40) + '%"></span>' : '<span class="gl-hth" style="display:grid;place-items:center;color:#fff;font-size:18px">🖼</span>') +
       '<div style="flex:1;min-width:0"><b style="font-size:13px">Header</b><small style="display:block">' + txt + '</small></div><button type="button" class="op-btn" id="glHdr">Change header</button></div>';
   }
   function show(o, g){
@@ -141,7 +141,7 @@
     function drawH(){
       ov.querySelectorAll('#glH [data-h]').forEach(function(b){ b.classList.toggle('on', b.dataset.h === hMode); });
       var cv = hMode === 'own' ? hCov : hMode === 'client' ? clientCv : null;
-      $('glHv').innerHTML = (cv ? '<span class="gl-hth" style="background-image:url(\'' + e(W + '/file?g=' + encodeURIComponent(o.galleryFolder) + '&n=' + encodeURIComponent(cv.n)) + '\');background-position:' + (+cv.fx || 50) + '% ' + (+cv.fy || 40) + '%"></span>' : '') +
+      $('glHv').innerHTML = (cv ? '<span class="gl-hth" style="background-image:url(\'' + e(W + '/file?g=' + encodeURIComponent(o.galleryFolder) + '&n=' + encodeURIComponent(cv.n) + FOM_GK()) + '\');background-position:' + (+cv.fx || 50) + '% ' + (+cv.fy || 40) + '%"></span>' : '') +
         '<small>' + (hMode === 'own' ? 'Only this link uses it. <a href="#" id="glHc">Change photo</a>' : hMode === 'client' ? (cv ? 'Changes with theirs when you change their header.' : 'They use the business header right now.') : 'The header from the Website page.') + '</small>';
       var c = $('glHc'); if(c) c.onclick = function(ev){ ev.preventDefault(); pickH(); };
     }

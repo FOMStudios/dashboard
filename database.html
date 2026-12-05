@@ -274,7 +274,7 @@ body.op-open{overflow:hidden;}
 @media(max-width:860px){nav.pill .nav-links{display:none;}.nav-shell{padding:14px var(--gutter) 0;}}
 </style>
 <script>(function(){try{var t=localStorage.getItem("fom.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<script src="brand.js?v=2"></script>
+<script src="brand.js?v=3"></script>
 <script src="session.js"></script>
 <link rel="stylesheet" href="app.css?v=3">
 </head>
@@ -754,10 +754,11 @@ async function checkGalleryFolder(o){
 function syncGalleryMeta(o){
   if(!GALLERY_WORKER || !o.galleryFolder || !o.galleryExpiry) return;
   try{
-    fetch(GALLERY_WORKER.replace(/\/$/,'')+'/meta?g='+encodeURIComponent(o.galleryFolder),{
-      method:'POST', headers:{'Content-Type':'application/json'},
+    const u=firebase.auth().currentUser; if(!u) return;
+    u.getIdToken().then(t=>fetch(GALLERY_WORKER.replace(/\/$/,'')+'/meta?g='+encodeURIComponent(o.galleryFolder),{
+      method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+t},
       body:JSON.stringify({expiry:o.galleryExpiry, graceDays:7})
-    }).catch(()=>{});
+    })).catch(()=>{});
   }catch(e){}
 }
 onOrders('change',e=>{
@@ -1146,7 +1147,7 @@ function showFavs(o){
   const nSh = new Set(items.filter(x => x.t).map(x => x.t)).size;
   document.getElementById('favSub').textContent = list.length + ' photo' + (list.length === 1 ? '' : 's') + (nSh ? ' across the main gallery and ' + nSh + ' more shoot' + (nSh === 1 ? '' : 's') : folder ? ' in ' + folder : '') + when;
   const esc2 = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-  document.getElementById('favGrid').innerHTML = items.map(x => `<figure>${W && x.f ? `<img loading="lazy" alt="" src="${esc2(W + '/file?g=' + encodeURIComponent(x.f) + '&n=' + encodeURIComponent(x.n))}" onerror="this.style.visibility='hidden'">` : ''}<figcaption title="${esc2((x.t ? x.t + ': ' : '') + x.n)}">${x.t ? '<b>' + esc2(x.t) + '</b> ' : ''}${esc2(x.n)}</figcaption></figure>`).join('');
+  document.getElementById('favGrid').innerHTML = items.map(x => `<figure>${W && x.f ? `<img loading="lazy" alt="" src="${esc2(W + '/file?g=' + encodeURIComponent(x.f) + '&n=' + encodeURIComponent(x.n) + FOM_GK())}" onerror="this.style.visibility='hidden'">` : ''}<figcaption title="${esc2((x.t ? x.t + ': ' : '') + x.n)}">${x.t ? '<b>' + esc2(x.t) + '</b> ' : ''}${esc2(x.n)}</figcaption></figure>`).join('');
   document.getElementById('favCopy').onclick = async () => {
     const t = items.map(x => (x.t ? x.t + ': ' : '') + x.n).join('\n'), b = document.getElementById('favCopy');
     try{ await navigator.clipboard.writeText(t); b.textContent = 'Copied ' + list.length + ' names'; }catch(e){ prompt('Copy the file names', list.join(', ')); }
@@ -1194,7 +1195,7 @@ function showCover(o, keepCb){
     drawCover();
   }).catch(err => { console.warn(err); document.getElementById('covSub').textContent = 'Could not load the photos. Check your connection and the Gallery Folder.'; });
 }
-const covUrl = n => GALLERY_WORKER + '/file?g=' + encodeURIComponent(cleanFolder(covO.galleryFolder || '')) + '&n=' + encodeURIComponent(n);
+const covUrl = n => GALLERY_WORKER + '/file?g=' + encodeURIComponent(cleanFolder(covO.galleryFolder || '')) + '&n=' + encodeURIComponent(n) + FOM_GK();
 function drawCover(){
   const body = document.getElementById('covBody'), list = covImgs;
   const e2 = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -1306,10 +1307,10 @@ document.getElementById('favScrim').onclick = e => { if(e.target.id === 'favScri
 <script src="activity.js?v=3"></script>
 <script>(function hookDl(){ let n=0; (function go(){ if(window.FOM_ACT){ FOM_ACT.on(()=>{ try{ if(OPEN_ID) renderPanel(); }catch(e){} }); return; } if(++n<40) setTimeout(go,500); })(); })();</script>
 <script src="vendor/qrcode.js"></script>
-<script src="group-link.js?v=12"></script>
+<script src="group-link.js?v=13"></script>
 <script src="gallery-previews.js?v=1"></script>
 <script src="gallery-upload.js?v=5"></script>
-<script src="shoots.js?v=5"></script>
+<script src="shoots.js?v=6"></script>
 <script src="client-docs.js?v=2"></script>
 <script src="people.js?v=1"></script>
 <script src="app.js?v=12"></script>

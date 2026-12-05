@@ -215,3 +215,56 @@ window.FOM_BIZ = {
   rebrand: rebrand, clientUrl: clientUrl, setBiz: setBiz, saveBrand: saveBrand, syncBrand: syncBrand, EDITABLE: EDITABLE
 };
 })();
+
+/* ============================================================
+   GALLERY KEYS (5 Dec 2026)
+   Client gallery folders on the gallery Worker only open with a key. The dashboard gets one admin key a month
+   (GET /admin/gk, admin login only) and keeps it on this device. It is added to every /list and /file call
+   to the Worker automatically (fetch), FOM_GK() gives '&k=...' for image links built by hand, and an image
+   that failed before the key arrived is retried with it.
+   ============================================================ */
+(function(){
+'use strict';
+var W = 'fom-gallery.cold-moon-d65c.workers.dev', LK = 'fom.gk';
+var month = function(off){ var d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - (off || 0)); return d.toISOString().slice(0, 7); };
+var cur = null; try{ cur = JSON.parse(localStorage.getItem(LK) || 'null'); }catch(e){}
+if(cur && cur.m !== month(0) && cur.m !== month(1)) cur = null;
+var waiters = [];
+function got(k){ cur = { k:k, m:month(0) }; try{ localStorage.setItem(LK, JSON.stringify(cur)); }catch(e){} var w = waiters; waiters = []; w.forEach(function(f){ f(k); }); fixImgs(); }
+function keyNow(){ return cur && cur.k || ''; }
+function keyWait(ms){ if(keyNow()) return Promise.resolve(keyNow()); return new Promise(function(res){ waiters.push(res); setTimeout(function(){ res(keyNow()); }, ms || 8000); }); }
+// fetch the key once Firebase has signed in (pages load Firebase after this file)
+var tries = 0;
+function poll(){
+  if(cur && cur.m === month(0)) return;
+  var fb = window.firebase, u = fb && fb.apps && fb.apps.length && fb.auth && fb.auth().currentUser;
+  if(!u){ if(++tries < 120) setTimeout(poll, 500); return; }
+  u.getIdToken().then(function(t){ return _fetch('https://' + W + '/admin/gk', { headers:{ Authorization:'Bearer ' + t } }); })
+    .then(function(r){ return r.json(); }).then(function(j){ if(j && j.k) got(j.k); }).catch(function(){});
+}
+var PUB = /[?&]g=(portfolio|deck|sales|blog|mood-client)(%2F|\/)/;
+function needs(u){ return typeof u === 'string' && u.indexOf(W) >= 0 && /\/(list|file)\?/.test(u) && !/[?&]k=/.test(u) && !PUB.test(u); }
+function addK(u, k){ return k ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + k : u; }
+var _fetch = window.fetch.bind(window);
+window.fetch = function(input, init){
+  if(needs(input)){ var u = input; return keyWait().then(function(k){ return _fetch(addK(u, k), init); }); }
+  return _fetch(input, init);
+};
+window.FOM_GK = function(){ var k = keyNow(); return k ? '&k=' + k : ''; };
+window.FOM_GK_ADD = function(u){ return needs(u) ? addK(u, keyNow()) : u; };
+function fixImgs(){
+  var k = keyNow(); if(!k) return;
+  document.querySelectorAll('img[src*="' + W + '"]').forEach(function(im){ if(needs(im.getAttribute('src'))) im.src = addK(im.getAttribute('src'), k); });
+  document.querySelectorAll('[style*="' + W + '"]').forEach(function(el){
+    var s = el.getAttribute('style'); var n = s.replace(/url\((['"]?)(https:\/\/[^'")]+)\1\)/g, function(m, q, u){ return needs(u) ? 'url(' + q + addK(u, k) + q + ')' : m; });
+    if(n !== s) el.setAttribute('style', n);
+  });
+}
+// an image added before the key arrived: retry it once with the key
+document.addEventListener('error', function(e){
+  var im = e.target; if(!im || im.tagName !== 'IMG' || im.dataset.gkTried) return;
+  var s = im.getAttribute('src'); if(!needs(s)) return;
+  im.dataset.gkTried = '1'; keyWait().then(function(k){ if(k) im.src = addK(s, k); });
+}, true);
+poll();
+})();
