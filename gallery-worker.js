@@ -1208,7 +1208,8 @@ export default {
     const path = url.pathname.replace(/\/+$/, '') || '/';
     { const lim = await rateCheck(request, env, path); if (lim) return lim; }
     const g = normPrefix(url.searchParams.get('g'));
-    if (/^_(notify|push|events|sales|channel|remind|briefs|logins|groups|preview|stats)\//.test(g)) return json({ error: 'not found' }, 404);   // private records (email throttle, push keys, activity log, photo sales originals and orders)
+    if (/^_(notify|push|events|sales|channel|remind|briefs|logins|groups|preview|stats)\//.test(g)) return json({ error: 'not found' }, 404);
+    if (g === 'shotbya/' && path !== '/admin/upload' && path !== '/admin/delete' && path !== '/admin/rename') return json({ error: 'not found' }, 404);   // 5 Dec 2026: the Shot by A root holds every one of her galleries, never list or serve it as one   // private records (email throttle, push keys, activity log, photo sales originals and orders)
     if (path.startsWith('/sales/')) return handleSales(path, request, env, url);
     if (path === '/admin/remind' && request.method === 'POST') return handleRemind(request, env);
     if ((path === '/admin/preview-code' || path === '/preview/redeem') && request.method === 'POST') return handlePreview(path, request, env);
