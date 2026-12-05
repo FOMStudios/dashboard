@@ -1180,6 +1180,25 @@ async function handlePreview(path, request, env) {
   try { return json({ ok: true, token: await saCustomToken(env, r.uid) }); } catch (e) { return json({ error: 'Could not sign you in: ' + e.message }, 500); }
 }
 
+/* Rate limits (5 Dec 2026): Cloudflare's free rate limiting binding, counted per visitor IP.
+   Guessing paths (PINs, preview codes, vouchers) and anything that sends a message or saves something get a tight limit;
+   everything public gets a generous one so a client scrolling a big gallery never hits it.
+   Admin calls are checked by the Firebase login instead (uploads send hundreds of parts). Fails open if the binding is missing. */
+const RL_GUESS = new Set(['/group/open', '/preview/redeem', '/sales/voucher']);
+const RL_SEND = new Set(['/event', '/notify', '/brief/send', '/mood/upload', '/mood/delete', '/push/sub', '/sales/checkout', '/sales/voucher-checkout', '/sales/print-checkout', '/group/hit', '/meta']);
+async function rateCheck(request, env, path) {
+  if (path.startsWith('/admin/') && !RL_GUESS.has(path)) return null;
+  if (path === '/sales/yoco') return null;   // Yoco's own payment webhook
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  const [rl, tag] = RL_GUESS.has(path) ? [env.RL_GUESS, 'g'] : RL_SEND.has(path) ? [env.RL_SEND, 's'] : [env.RL_PUBLIC, 'p'];
+  if (!rl || !rl.limit) return null;
+  try {
+    const { success } = await rl.limit({ key: tag + ':' + (tag === 'g' ? path + ':' : '') + ip });
+    if (success) return null;
+  } catch (e) { return null; }
+  return new Response(JSON.stringify({ error: 'Too many requests. Please wait a minute and try again.' }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': '60' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -1187,6 +1206,7 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
+    { const lim = await rateCheck(request, env, path); if (lim) return lim; }
     const g = normPrefix(url.searchParams.get('g'));
     if (/^_(notify|push|events|sales|channel|remind|briefs|logins|groups|preview|stats)\//.test(g)) return json({ error: 'not found' }, 404);   // private records (email throttle, push keys, activity log, photo sales originals and orders)
     if (path.startsWith('/sales/')) return handleSales(path, request, env, url);

@@ -2,7 +2,7 @@ rules_version = '2';
 
 // FOM Studios - Firestore security rules (project fom-studios)
 // Paste this WHOLE file into Firebase Console > Firestore Database > Rules, then Publish.
-// Last updated 11 Nov 2026: leads can be created by the website Book a shoot form (status New enquiry). 6 Nov 2026: moodShare clientInspo. 5 Nov 2026: slotHolds and meetingRequests (Book a meeting); meetings (client meetings) and moodShare (client mood board links). Earlier: gallery favourites, chat, settings/outreach, settings/pitchDeck.
+// Last updated 5 Dec 2026: reviews only accept the review form's own fields. 11 Nov 2026: leads can be created by the website Book a shoot form (status New enquiry). 6 Nov 2026: moodShare clientInspo. 5 Nov 2026: slotHolds and meetingRequests (Book a meeting); meetings (client meetings) and moodShare (client mood board links). Earlier: gallery favourites, chat, settings/outreach, settings/pitchDeck.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -81,7 +81,12 @@ service cloud.firestore {
 
     // ---- feedback (reviews): anyone can leave a review; only you can read or manage them.
     match /feedback/{id} {
-      allow create: if request.resource.data.rating is int
+      allow create: if request.resource.data.keys().hasOnly(['rating', 'name', 'message', 'orderId', 'sharePublic', 'createdAt', 'source', 'biz'])
+                    && request.resource.data.get('orderId', '') is string && request.resource.data.get('orderId', '').size() <= 60
+                    && request.resource.data.get('source', '') is string && request.resource.data.get('source', '').size() <= 20
+                    && request.resource.data.get('biz', '') is string && request.resource.data.get('biz', '').size() <= 10
+                    && request.resource.data.get('sharePublic', false) is bool
+                    && request.resource.data.rating is int
                     && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
                     && request.resource.data.get('message', '') is string
                     && request.resource.data.get('message', '').size() < 3000

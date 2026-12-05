@@ -13,5 +13,11 @@
   "durable_objects": { "bindings": [ { "name": "STATS", "class_name": "Stats" } ] },
   "migrations": [ { "tag": "v1-stats", "new_sqlite_classes": ["Stats"] } ],
   // 03:00 UTC: gallery auto-delete. Every hour: traffic alerts (spike, daily summary, weekly report)
+  // Rate limits per visitor (free): guessing codes 20 a minute per code page, sending or saving 30 a minute, everything else 1500 a minute
+  "ratelimits": [
+    { "name": "RL_GUESS", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_SEND", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_PUBLIC", "namespace_id": "1003", "simple": { "limit": 1500, "period": 60 } }
+  ],
   "triggers": { "crons": ["0 3 * * *", "0 * * * *"] }
 }
